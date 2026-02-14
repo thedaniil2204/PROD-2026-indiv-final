@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/ui/Navbar"; 
 import PlayerCard from "@/components/start/PlayerCard";
 import AddPlayerButton from "@/components/start/AddPlayerButton";
@@ -22,6 +23,7 @@ const INITIAL_PLAYERS: Player[] = [
 ];
 
 export default function StartPage() {
+  const router = useRouter();
   const [screen, setScreen] = useState<Screen>("start");
   const [editingPlayerIndex, setEditingPlayerIndex] = useState<number | null>(null);
   const [players, setPlayers] = useState<Player[]>(() => [...INITIAL_PLAYERS]);
@@ -63,8 +65,8 @@ export default function StartPage() {
   }, []);
 
   const handleStart = useCallback(() => {
-    // TODO: переход к игре (смена экрана на табло)
-  }, []);
+    router.push("/round/1");
+  }, [router]);
 
   const handleAddPlayer = useCallback(() => {
     // TODO: добавить игрока (если экстра «настройка числа игроков»)

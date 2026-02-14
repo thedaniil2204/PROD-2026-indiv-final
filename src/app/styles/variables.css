@@ -38,4 +38,11 @@
   --btn-start-padding-y: 10px;
   --btn-start-padding-x: 24px;
   --btn-start-font-size: 18px;
+
+
+  --round-card-avatar-size: 100px;
+  --round-card-padding: 8px;
+  --round-card-input-font-size: 12px;
+  --round-card-min-width: 100px;
+  --round-card-min-height: 150px;
 }
