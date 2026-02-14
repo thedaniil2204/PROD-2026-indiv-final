@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback } from "react";
+import Image from "next/image";
 
 export type PlayerCardProps = {
   name: string;
@@ -62,18 +63,14 @@ export default function PlayerCard({
         }}
         aria-label="Редактор персонажа"
       >
-        <svg
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--color-text)"
-          strokeWidth="2"
+        <Image
+          src="/fi_user.svg"
+          alt=""
+          width={40}
+          height={40}
+          className="shrink-0"
           aria-hidden
-        >
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-        </svg>
+        />
       </button>
 
       <div className="flex flex-col items-center gap-1.5 w-full">

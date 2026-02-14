@@ -12,6 +12,7 @@ export type Screen = "start" | "character-editor";
 export type Player = {
   name: string;
   key: string;
+  characterIndex?: number;
 };
 
 const INITIAL_PLAYERS: Player[] = [
@@ -51,6 +52,16 @@ export default function StartPage() {
     setEditingPlayerIndex(null);
   }, []);
 
+  const handleSaveCharacter = useCallback((index: number, data: { name: string; characterIndex: number }) => {
+    setPlayers((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], name: data.name, characterIndex: data.characterIndex };
+      return next;
+    });
+    setScreen("start");
+    setEditingPlayerIndex(null);
+  }, []);
+
   const handleStart = useCallback(() => {
     // TODO: переход к игре (смена экрана на табло)
   }, []);
@@ -69,7 +80,11 @@ export default function StartPage() {
         backgroundColor: "var(--color-background-light)",
       }}
     >
-      <Navbar title={navbarTitle} />
+      <Navbar
+        title={navbarTitle}
+        leftLabel="Твоя игра"
+        showRightIcons
+      />
       <main
         className="w-full flex flex-col items-center overflow-hidden"
         style={{
@@ -114,7 +129,9 @@ export default function StartPage() {
         {screen === "character-editor" && editingPlayerIndex !== null && (
           <CharacterEditorScreen
             playerName={players[editingPlayerIndex]?.name ?? ""}
+            initialCharacterIndex={players[editingPlayerIndex]?.characterIndex ?? 0}
             onBack={handleBackFromEditor}
+            onSave={(data) => handleSaveCharacter(editingPlayerIndex, data)}
           />
         )}
       </main>
