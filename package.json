@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/prepare-public-for-build.cjs && next build && node scripts/copy-out-to-public.cjs",
-    "start": "npm run build && serve public -s",
-    "lint": "next lint"
+    "build": "node scripts/prepare-public-for-build.cjs && npx next build && node scripts/copy-out-to-public.cjs",
+    "start": "npx kill-port 5000 && npm run build && npx serve public -s -l 5000",
+    "lint": "npx next lint"
   },
   "dependencies": {
     "next": "16.1.6",
@@ -21,6 +21,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "kill-port": "^2.0.1",
     "serve": "^14",
     "tailwindcss": "^4",
     "typescript": "^5"

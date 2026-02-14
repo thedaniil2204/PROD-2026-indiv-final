@@ -1,0 +1,41 @@
+:root {
+  --color-background-light: #161038;
+  --color-background-dark: #090520;
+  --color-text: #E3CBFA;
+  --color-border: #252525;
+  --color-accent: #9232EB;
+  --color-money: #DB9900;
+  --color-true: #00D950;
+  --color-false: #D90000;
+
+  --font-size-h1: 96px;
+  --font-size-h2: 64px;
+  --font-size-h3: 48px;
+  --font-size-h4: 36px;
+  --font-size-h5: 32px;
+  --font-size-h6: 24px;
+  --font-size-h7: 20px;
+
+  --radius-m: 10px;
+  --radius-normal: 20px;
+  --radius-nm-plus: 25px;
+
+  --border-size: 2px;
+
+
+  --content-max-width: 1200px;
+  --content-margin: 24px;
+  --content-min-height: 550px;
+
+  
+  --card-min-width: 300px;
+  --card-min-height: 300px;
+  --card-padding: 12px;
+  --card-avatar-size: 200px;
+  --card-input-font-size: 14px;
+
+  
+  --btn-start-padding-y: 10px;
+  --btn-start-padding-x: 24px;
+  --btn-start-font-size: 18px;
+}

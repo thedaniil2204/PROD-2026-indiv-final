@@ -1,64 +1,122 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useState, useCallback } from "react";
+import Navbar from "@/components/ui/Navbar"; 
+import PlayerCard from "@/components/start/PlayerCard";
+import AddPlayerButton from "@/components/start/AddPlayerButton";
+import StartGameButton from "@/components/start/StartGameButton";
+import CharacterEditorScreen from "@/components/start/CharacterEditorScreen";
+
+export type Screen = "start" | "character-editor";
+
+export type Player = {
+  name: string;
+  key: string;
+};
+
+const INITIAL_PLAYERS: Player[] = [
+  { name: "", key: "" },
+  { name: "", key: "" },
+  { name: "", key: "" },
+];
+
+export default function StartPage() {
+  const [screen, setScreen] = useState<Screen>("start");
+  const [editingPlayerIndex, setEditingPlayerIndex] = useState<number | null>(null);
+  const [players, setPlayers] = useState<Player[]>(() => [...INITIAL_PLAYERS]);
+
+  const handleNameChange = useCallback((index: number, value: string) => {
+    setPlayers((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], name: value };
+      return next;
+    });
+  }, []);
+
+  const handleKeyChange = useCallback((index: number, key: string) => {
+    setPlayers((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], key };
+      return next;
+    });
+  }, []);
+
+  const handleProfileClick = useCallback((index: number) => {
+    setEditingPlayerIndex(index);
+    setScreen("character-editor");
+  }, []);
+
+  const handleBackFromEditor = useCallback(() => {
+    setScreen("start");
+    setEditingPlayerIndex(null);
+  }, []);
+
+  const handleStart = useCallback(() => {
+    // TODO: переход к игре (смена экрана на табло)
+  }, []);
+
+  const handleAddPlayer = useCallback(() => {
+    // TODO: добавить игрока (если экстра «настройка числа игроков»)
+  }, []);
+
+  const navbarTitle =
+    screen === "start" ? "Подготовка игры" : screen === "character-editor" ? "Редактор персонажа" : "Твоя игра";
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div
+      className="min-h-screen flex flex-col items-center"
+      style={{
+        backgroundColor: "var(--color-background-light)",
+      }}
+    >
+      <Navbar title={navbarTitle} />
+      <main
+        className="w-full flex flex-col items-center overflow-hidden"
+        style={{
+          maxWidth: "var(--content-max-width)",
+          minHeight: "var(--content-min-height)",
+          marginTop: "var(--content-margin)",
+          marginBottom: "var(--content-margin)",
+          marginLeft: "var(--content-margin)",
+          marginRight: "var(--content-margin)",
+          padding: "var(--content-margin)",
+          backgroundColor: "var(--color-background-dark)",
+          borderWidth: "var(--border-size)",
+          borderColor: "var(--color-border)",
+          borderRadius: "var(--radius-normal)",
+          borderStyle: "solid",
+        }}
+      >
+        {screen === "start" && (
+          <section className="flex flex-col items-center gap-8 w-full">
+            <div
+              className="grid gap-4 w-full justify-items-center"
+              style={{ gridTemplateColumns: "repeat(3, 1fr)" }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+              {players.map((player, index) => (
+                <PlayerCard
+                  key={index}
+                  name={player.name}
+                  keyLabel={player.key}
+                  onNameChange={(value) => handleNameChange(index, value)}
+                  onKeyChange={(key) => handleKeyChange(index, key)}
+                  onProfileClick={() => handleProfileClick(index)}
+                />
+              ))}
+            </div>
+
+            <AddPlayerButton onClick={handleAddPlayer} />
+
+            <StartGameButton onClick={handleStart} />
+          </section>
+        )}
+
+        {screen === "character-editor" && editingPlayerIndex !== null && (
+          <CharacterEditorScreen
+            playerName={players[editingPlayerIndex]?.name ?? ""}
+            onBack={handleBackFromEditor}
+          />
+        )}
       </main>
     </div>
   );
