@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback } from "react";
-import Image from "next/image";
+import PlayerAvatarIcon from "@/components/start/PlayerAvatarIcon";
 
 export type PlayerCardProps = {
   name: string;
@@ -16,6 +16,31 @@ function formatKeyLabel(key: string): string {
   return key || "";
 }
 
+function getPressedKey(event: React.KeyboardEvent<HTMLInputElement>): string {
+  if (event.key.length === 1) return event.key;
+  if (event.code === "Space") return " ";
+  return event.key;
+}
+
+const CARD_CLASS = [
+  "flex flex-col items-center gap-3 rounded-xl",
+  "border border-(--color-border) transition-colors",
+  "hover:border-(--color-accent)/50 cursor-default",
+].join(" ");
+
+const AVATAR_BUTTON_CLASS = [
+  "rounded-lg border-2 border-(--color-border)",
+  "flex items-center justify-center cursor-pointer",
+  "hover:border-(--color-accent) hover:bg-white/5 transition-colors",
+  "focus:outline-none focus:ring-2 focus:ring-(--color-accent) shrink-0",
+].join(" ");
+
+const INPUT_BASE_CLASS = [
+  "w-full px-2 py-1.5 rounded-lg border border-(--color-border)",
+  "bg-transparent text-center",
+  "focus:outline-none focus:ring-2 focus:ring-(--color-accent)",
+].join(" ");
+
 export default function PlayerCard({
   name,
   keyLabel,
@@ -26,19 +51,14 @@ export default function PlayerCard({
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       e.preventDefault();
-      const key = e.key.length === 1 ? e.key : e.code === "Space" ? " " : e.key;
-      onKeyChange(key);
+      onKeyChange(getPressedKey(e));
     },
     [onKeyChange]
   );
 
   return (
     <article
-      className={[
-        "flex flex-col items-center gap-3 rounded-xl",
-        "border border-[var(--color-border)] transition-colors",
-        "hover:border-[var(--color-accent)]/50 cursor-default",
-      ].join(" ")}
+      className={CARD_CLASS}
       style={{
         width: "100%",
         maxWidth: "140px",
@@ -51,26 +71,14 @@ export default function PlayerCard({
       <button
         type="button"
         onClick={onProfileClick}
-        className={[
-          "rounded-lg border-2 border-[var(--color-border)]",
-          "flex items-center justify-center cursor-pointer",
-          "hover:border-[var(--color-accent)] hover:bg-white/5 transition-colors",
-          "focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] shrink-0",
-        ].join(" ")}
+        className={AVATAR_BUTTON_CLASS}
         style={{
           width: "var(--card-avatar-size)",
           height: "var(--card-avatar-size)",
         }}
         aria-label="Редактор персонажа"
       >
-        <Image
-          src="/fi_user.svg"
-          alt=""
-          width={40}
-          height={40}
-          className="shrink-0"
-          aria-hidden
-        />
+        <PlayerAvatarIcon />
       </button>
 
       <div className="flex flex-col items-center gap-1.5 w-full">
@@ -80,9 +88,9 @@ export default function PlayerCard({
           onChange={(e) => onNameChange(e.target.value)}
           placeholder="Имя"
           className={[
-            "w-full px-2 py-1.5 rounded-lg border border-[var(--color-border)]",
-            "bg-transparent text-white placeholder-white/50 text-center",
-            "focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent",
+            INPUT_BASE_CLASS,
+            "text-white placeholder-white/50",
+            "focus:border-transparent",
           ].join(" ")}
           style={{ fontSize: "var(--card-input-font-size)" }}
           maxLength={20}
@@ -95,9 +103,8 @@ export default function PlayerCard({
           readOnly
           placeholder="Клавиша"
           className={[
-            "w-full px-2 py-1.5 rounded-lg border border-[var(--color-border)]",
-            "bg-transparent text-white/90 placeholder-white/50 text-center",
-            "focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] cursor-pointer",
+            INPUT_BASE_CLASS,
+            "text-white/90 placeholder-white/50 cursor-pointer",
           ].join(" ")}
           style={{ fontSize: "var(--card-input-font-size)" }}
           aria-label="Клавиша для ответа"

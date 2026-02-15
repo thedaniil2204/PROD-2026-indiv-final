@@ -28,21 +28,21 @@ export default function StartPage() {
   const [editingPlayerIndex, setEditingPlayerIndex] = useState<number | null>(null);
   const [players, setPlayers] = useState<Player[]>(() => [...INITIAL_PLAYERS]);
 
-  const handleNameChange = useCallback((index: number, value: string) => {
+  const updatePlayer = useCallback((index: number, patch: Partial<Player>) => {
     setPlayers((prev) => {
       const next = [...prev];
-      next[index] = { ...next[index], name: value };
+      next[index] = { ...next[index], ...patch };
       return next;
     });
   }, []);
 
+  const handleNameChange = useCallback((index: number, value: string) => {
+    updatePlayer(index, { name: value });
+  }, [updatePlayer]);
+
   const handleKeyChange = useCallback((index: number, key: string) => {
-    setPlayers((prev) => {
-      const next = [...prev];
-      next[index] = { ...next[index], key };
-      return next;
-    });
-  }, []);
+    updatePlayer(index, { key });
+  }, [updatePlayer]);
 
   const handleProfileClick = useCallback((index: number) => {
     setEditingPlayerIndex(index);
@@ -55,14 +55,10 @@ export default function StartPage() {
   }, []);
 
   const handleSaveCharacter = useCallback((index: number, data: { name: string; characterIndex: number }) => {
-    setPlayers((prev) => {
-      const next = [...prev];
-      next[index] = { ...next[index], name: data.name, characterIndex: data.characterIndex };
-      return next;
-    });
+    updatePlayer(index, { name: data.name, characterIndex: data.characterIndex });
     setScreen("start");
     setEditingPlayerIndex(null);
-  }, []);
+  }, [updatePlayer]);
 
   const handleStart = useCallback(() => {
     router.push("/round/1");
@@ -72,8 +68,10 @@ export default function StartPage() {
     // TODO: добавить игрока (если экстра «настройка числа игроков»)
   }, []);
 
-  const navbarTitle =
-    screen === "start" ? "Подготовка игры" : screen === "character-editor" ? "Редактор персонажа" : "Твоя игра";
+  const navbarTitleByScreen: Record<Screen, string> = {
+    start: "Подготовка игры",
+    "character-editor": "Редактор персонажа",
+  };
 
   return (
     <div
@@ -83,7 +81,7 @@ export default function StartPage() {
       }}
     >
       <Navbar
-        title={navbarTitle}
+        title={navbarTitleByScreen[screen]}
         leftLabel="Твоя игра"
         showRightIcons
       />
