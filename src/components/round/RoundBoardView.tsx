@@ -1,8 +1,9 @@
 import React from "react";
 import RoundPlayerCard from "@/components/round/RoundPlayerCard";
+import type { RoundTopic } from "@/types/game";
+import { getCellKey } from "@/lib/game/generateRoundLayout";
 
-const TOPICS_COUNT = 5;
-const POINTS = [100, 200, 300, 400, 500];
+
 
 const CELL_BASE_CLASS = [
   "rounded-xl border-2 border-(--color-border) flex items-center justify-center",
@@ -10,17 +11,17 @@ const CELL_BASE_CLASS = [
   "focus:outline-none focus:ring-2 focus:ring-(--color-accent) transition-colors",
 ].join(" ");
 
-const SIDEBAR_PLAYERS = [
-  { name: "Имя", score: "200$" },
-  { name: "Имя", score: "200$" },
-  { name: "Имя", score: "200$" },
-];
+
 
 type RoundBoardViewProps = {
-  onCellClick: (topicIndex: number, points: number) => void;
+  topics: RoundTopic[];
+  answeredCellKeys: string[];
+  onCellClick: (topicId: number, points: number) => void;
+  players: Array<{ id: string; name: string; score: number }>;
 };
 
-export default function RoundBoardView({ onCellClick }: RoundBoardViewProps) {
+
+export default function RoundBoardView({ topics, answeredCellKeys, onCellClick, players }: RoundBoardViewProps) {
   return (
     <>
       <main
@@ -35,36 +36,42 @@ export default function RoundBoardView({ onCellClick }: RoundBoardViewProps) {
           className="flex-1 grid gap-3 min-h-0"
           style={{
             gridTemplateColumns: "minmax(250px, 1fr) repeat(5, 1fr)",
-            gridTemplateRows: `repeat(${TOPICS_COUNT}, 1fr)`,
+            gridTemplateRows: `repeat(${topics.length}, 1fr)`,
             gridAutoRows: "1fr",
           }}
         >
-          {Array.from({ length: TOPICS_COUNT }, (_, topicIndex) => (
-            <React.Fragment key={topicIndex}>
+          {topics.map((topic) => (
+            <React.Fragment key={topic.id}>
               <button
                 type="button"
-                onClick={() => onCellClick(topicIndex, 0)}
+                onClick={() => onCellClick(topic.id, 0)}
                 className={`${CELL_BASE_CLASS} text-center font-medium`}
                 style={{
                   color: "var(--color-text)",
                   fontSize: "var(--font-size-h7)",
                 }}
               >
-                Название темы
+                {topic.label}
               </button>
-              {POINTS.map((points) => (
+              {topic.questions.map((question) => (
+                (() => {
+                  const isAnswered = answeredCellKeys.includes(getCellKey(topic.id, question.points));
+                  return (
                 <button
-                  key={points}
+                  key={question.id}
                   type="button"
-                  onClick={() => onCellClick(topicIndex, points)}
-                  className={`${CELL_BASE_CLASS} font-semibold`}
+                  disabled={isAnswered}
+                  onClick={() => onCellClick(topic.id, question.points)}
+                  className={`${CELL_BASE_CLASS} font-semibold ${isAnswered ? "opacity-40 cursor-not-allowed hover:border-(--color-border)" : ""}`}
                   style={{
                     color: "var(--color-text)",
                     fontSize: "var(--font-size-h6)",
                   }}
                 >
-                  {points}
+                  {question.points}
                 </button>
+                  );
+                })()
               ))}
             </React.Fragment>
           ))}
@@ -82,8 +89,8 @@ export default function RoundBoardView({ onCellClick }: RoundBoardViewProps) {
           borderStyle: "solid",
         }}
       >
-        {SIDEBAR_PLAYERS.map((player, index) => (
-          <RoundPlayerCard key={index} name={player.name} score={player.score} />
+        {players.map((player, index) => (
+          <RoundPlayerCard key={index} name={player.name} score={player.score.toString()} />
         ))}
       </aside>
     </>

@@ -1,34 +1,40 @@
-type Player = {
+export type Player = {
     name: string;
     key: string;
     characterIndex?: number;
-    score: number | null;
-    id: number;
+    score: number;
+    id: string;
 };
 
-type RoundQuestion = {
+export type RoundQuestion = {
     id: number;
-    idTopic: number;
+    topicId: number;
     points: number;
     question: string;
     answer: string;
-    QuestionTipe: "regular" | "special";
+    type: QuestionType;
 };
 
-type RoundTopic = {
+export type RoundTopic = {
     id: number;
     label: string;
-    TopicTipe: "regular" | "special";
+    questions: RoundQuestion[];
 };
 
-type RoundState = {
-    id: number
-};
-
-type QuestionType = {
-    name: string
-};
-
-type TopicTipe = {
-    name: string
+export type RoundData = {
+    roundId: "1" | "2"
+    topics: RoundTopic[];
 }
+
+export type RoundCellKey = string
+
+export type RoundState = {
+    roundid: number;
+    currentChooserPlayerId: string;
+    currentQuestionI: string | null;
+    answeredCellKeys: RoundCellKey[];
+};
+
+export type QuestionType = "regular" | "special"
+
+export type TopicTipe = "regular" | "special"

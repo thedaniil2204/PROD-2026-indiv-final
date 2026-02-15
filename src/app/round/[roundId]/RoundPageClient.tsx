@@ -1,9 +1,13 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import Navbar from "@/components/ui/Navbar";
 import RoundBoardView from "@/components/round/RoundBoardView";
 import RoundQuestionView from "@/components/round/RoundQuestionView";
+import {round1Data} from "@/lib/game/data/round1";
+import { generateRoundLayout, isRoundDataValid, findQuestionByCell, getCellKey  } from "@/lib/game/generateRoundLayout";
+import type { RoundQuestion } from "@/types/game";
+
 
 type View = "board" | "question";
 
@@ -11,22 +15,73 @@ type RoundPageClientProps = {
   roundId: string;
 };
 
+type RoundPlayer = {
+  id: string;
+  name: string;
+  score: number;
+};
+
+const INITIAL_PLAYERS: RoundPlayer[] = [
+  { id: "p1", name: "Player 1", score: 0 },
+  { id: "p2", name: "Player 2", score: 0 },
+  { id: "p3", name: "Player 3", score: 0 },
+];
+
 export default function RoundPageClient({ roundId }: RoundPageClientProps) {
   const [view, setView] = useState<View>("board");
-  const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
-  const [selectedPoints, setSelectedPoints] = useState<number | null>(null);
+  const [currentQuestion, setCurrentQuestion] = useState<RoundQuestion | null>(null);
+  const [players, setPlayers] = useState<RoundPlayer[]>(INITIAL_PLAYERS);
 
+  const round = useMemo(() => {
+    return generateRoundLayout(round1Data);
+  }, []);
+
+  const isRoundValid = useMemo(() => isRoundDataValid(round), [round]);
+  const [answeredCellKeys, setAnsweredCellKeys] = useState<string[]>([]);
+  
   const handleCellClick = useCallback((topicIndex: number, points: number) => {
-    setSelectedTopic(topicIndex);
-    setSelectedPoints(points);
-    setView("question");
-  }, []);
+    const cellKey = getCellKey(topicIndex, points);
+    if (answeredCellKeys.includes(cellKey)) return;
 
-  const handleBackFromQuestion = useCallback(() => {
+    const question = findQuestionByCell(round.topics, topicIndex, points)
+    if (!question) return;
+
+    setCurrentQuestion(question);
+    setView("question");
+  }, [round.topics, answeredCellKeys]);
+
+  const closeCurrentQuestion = useCallback(() => {
+    if (currentQuestion) {
+      const cellKey = getCellKey(currentQuestion.topicId, currentQuestion.points);
+      setAnsweredCellKeys((prev) => {
+        if (prev.includes(cellKey)) return prev;
+        return [...prev, cellKey];
+      });
+    }
+    setCurrentQuestion(null)
     setView("board");
-    setSelectedTopic(null);
-    setSelectedPoints(null);
-  }, []);
+  }, [currentQuestion]);
+
+  const normalizeAnswer = (value: string) => value.trim().toLowerCase();
+
+  const handleSubmitAnswer = useCallback((value: string, playerId: string) => {
+    if (!currentQuestion) return;
+    const isCorrect = normalizeAnswer(value) === normalizeAnswer(currentQuestion.answer);
+    const delta = isCorrect ? currentQuestion.points : -currentQuestion.points;
+    setPlayers((prev) =>
+      prev.map((player) =>
+        player.id === playerId
+          ? { ...player, score: player.score + delta }
+          : player
+      )
+    );
+    closeCurrentQuestion();
+  }, [currentQuestion, closeCurrentQuestion]);
+
+  if (!isRoundValid) {
+    return <div>Ошибка: данные раунда невалидны</div>;
+  }
+
 
   return (
     <div
@@ -50,12 +105,20 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
           paddingRight: 0,
         }}
       >
-        {view === "board" && <RoundBoardView onCellClick={handleCellClick} />}
+        {view === "board" && (
+          <RoundBoardView
+            topics={round.topics}
+            answeredCellKeys={answeredCellKeys}
+            onCellClick={handleCellClick}
+            players={players}
+          />
+        )}
         {view === "question" && (
           <RoundQuestionView
-            selectedTopic={selectedTopic}
-            selectedPoints={selectedPoints}
-            onBack={handleBackFromQuestion}
+            question={currentQuestion}
+            players={players.map((player) => ({ id: player.id, name: player.name }))}
+            onBack={closeCurrentQuestion}
+            onSubmitAnswer={handleSubmitAnswer}
           />
         )}
       </div>
