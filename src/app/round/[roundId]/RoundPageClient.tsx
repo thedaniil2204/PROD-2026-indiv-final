@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import Navbar from "@/components/ui/Navbar";
 import RoundBoardView from "@/components/round/RoundBoardView";
 import RoundQuestionView from "@/components/round/RoundQuestionView";
 import {round1Data} from "@/lib/game/data/round1";
 import { generateRoundLayout, isRoundDataValid, findQuestionByCell, getCellKey  } from "@/lib/game/generateRoundLayout";
 import type { RoundQuestion } from "@/types/game";
+import { loadPlayers, loadRoundState, savePlayers, saveRoundState } from "@/lib/storage/gameStorage";
 
 
 type View = "board" | "question";
@@ -28,16 +29,34 @@ const INITIAL_PLAYERS: RoundPlayer[] = [
 ];
 
 export default function RoundPageClient({ roundId }: RoundPageClientProps) {
-  const [view, setView] = useState<View>("board");
-  const [currentQuestion, setCurrentQuestion] = useState<RoundQuestion | null>(null);
-  const [players, setPlayers] = useState<RoundPlayer[]>(INITIAL_PLAYERS);
-
   const round = useMemo(() => {
     return generateRoundLayout(round1Data);
   }, []);
 
+  const findQuestionById = useCallback(
+    (questionId: number | null): RoundQuestion | null => {
+      if (!questionId) return null;
+      for (const topic of round.topics) {
+        const question = topic.questions.find((item) => item.id === questionId);
+        if (question) return question;
+      }
+      return null;
+    },
+    [round.topics]
+  );
+
+  const storedRoundState = useMemo(() => loadRoundState(roundId), [roundId]);
+  const initialCurrentQuestion = findQuestionById(storedRoundState?.currentQuestionId ?? null);
+  const initialView: View =
+    storedRoundState?.view === "question" && initialCurrentQuestion ? "question" : "board";
+
+  const [view, setView] = useState<View>(initialView);
+  const [currentQuestion, setCurrentQuestion] = useState<RoundQuestion | null>(initialCurrentQuestion);
+  const [players, setPlayers] = useState<RoundPlayer[]>(() => loadPlayers() ?? INITIAL_PLAYERS);
   const isRoundValid = useMemo(() => isRoundDataValid(round), [round]);
-  const [answeredCellKeys, setAnsweredCellKeys] = useState<string[]>([]);
+  const [answeredCellKeys, setAnsweredCellKeys] = useState<string[]>(
+    storedRoundState?.answeredCellKeys ?? []
+  );
   
   const handleCellClick = useCallback((topicIndex: number, points: number) => {
     const cellKey = getCellKey(topicIndex, points);
@@ -77,6 +96,19 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
     );
     closeCurrentQuestion();
   }, [currentQuestion, closeCurrentQuestion]);
+
+  useEffect(() => {
+    savePlayers(players);
+  }, [players]);
+
+  useEffect(() => {
+    saveRoundState(roundId, {
+      roundId,
+      view,
+      currentQuestionId: currentQuestion?.id ?? null,
+      answeredCellKeys,
+    });
+  }, [roundId, view, currentQuestion, answeredCellKeys]);
 
   if (!isRoundValid) {
     return <div>Ошибка: данные раунда невалидны</div>;

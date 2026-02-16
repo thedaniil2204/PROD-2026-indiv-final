@@ -2,15 +2,17 @@ import React from "react";
 
 type AddPlayerButtonProps = {
   onClick?: () => void;
+  disabled?: boolean;
   "aria-label"?: string;
 };
 
-export default function AddPlayerButton({ onClick, "aria-label": ariaLabel }: AddPlayerButtonProps) {
+export default function AddPlayerButton({ onClick, disabled, "aria-label": ariaLabel }: AddPlayerButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-12 h-12 rounded-full border-2 border-[var(--color-border)] flex items-center justify-center text-white hover:bg-white/10 hover:border-[var(--color-accent)] transition-colors"
+      disabled={disabled}
+      className="w-12 h-12 rounded-full border-2 border-(--color-border) flex items-center justify-center text-white hover:bg-white/10 hover:border-(--color-accent) transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       aria-label={ariaLabel ?? "Добавить игрока"}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

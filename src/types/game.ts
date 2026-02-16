@@ -29,9 +29,9 @@ export type RoundData = {
 export type RoundCellKey = string
 
 export type RoundState = {
-    roundid: number;
-    currentChooserPlayerId: string;
-    currentQuestionI: string | null;
+    roundId: string;
+    view: "board" | "question";
+    currentQuestionId: number | null;
     answeredCellKeys: RoundCellKey[];
 };
 

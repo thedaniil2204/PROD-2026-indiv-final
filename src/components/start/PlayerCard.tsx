@@ -9,6 +9,8 @@ export type PlayerCardProps = {
   onNameChange: (value: string) => void;
   onKeyChange: (key: string) => void;
   onProfileClick: () => void;
+  onRemove?: () => void;
+  canRemove?: boolean;
 };
 
 function formatKeyLabel(key: string): string {
@@ -47,6 +49,8 @@ export default function PlayerCard({
   onNameChange,
   onKeyChange,
   onProfileClick,
+  onRemove,
+  canRemove = false,
 }: PlayerCardProps) {
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -110,6 +114,17 @@ export default function PlayerCard({
           aria-label="Клавиша для ответа"
         />
       </div>
+      {canRemove && onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          className="mt-1 px-3 py-1 rounded-lg border border-(--color-border) text-white/85 hover:border-(--color-accent) hover:bg-white/5 transition-colors"
+          style={{ fontSize: "var(--card-input-font-size)" }}
+          aria-label="Удалить игрока"
+        >
+          Удалить
+        </button>
+      )}
     </article>
   );
 }

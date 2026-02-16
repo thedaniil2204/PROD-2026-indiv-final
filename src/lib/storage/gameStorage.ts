@@ -1,0 +1,71 @@
+import type { RoundCellKey, RoundState } from "@/types/game";
+
+export type StoredRoundPlayer = {
+  id: string;
+  name: string;
+  score: number;
+};
+
+const STORAGE_PREFIX = "tvgame:v1";
+const PLAYERS_KEY = `${STORAGE_PREFIX}:players`;
+const roundStateKey = (roundId: string) => `${STORAGE_PREFIX}:round:${roundId}`;
+
+function canUseStorage(): boolean {
+  return typeof window !== "undefined" && !!window.localStorage;
+}
+
+function safeParse<T>(raw: string | null): T | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function savePlayers(players: StoredRoundPlayer[]): void {
+  if (!canUseStorage()) return;
+  window.localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
+}
+
+export function loadPlayers(): StoredRoundPlayer[] | null {
+  if (!canUseStorage()) return null;
+  return safeParse<StoredRoundPlayer[]>(window.localStorage.getItem(PLAYERS_KEY));
+}
+
+export function saveRoundState(roundId: string, state: RoundState): void {
+  if (!canUseStorage()) return;
+  window.localStorage.setItem(roundStateKey(roundId), JSON.stringify(state));
+}
+
+export function loadRoundState(roundId: string): RoundState | null {
+  if (!canUseStorage()) return null;
+  const parsed = safeParse<RoundState>(window.localStorage.getItem(roundStateKey(roundId)));
+  if (!parsed) return null;
+
+  return {
+    roundId: parsed.roundId ?? roundId,
+    view: parsed.view === "question" ? "question" : "board",
+    currentQuestionId: typeof parsed.currentQuestionId === "number" ? parsed.currentQuestionId : null,
+    answeredCellKeys: Array.isArray(parsed.answeredCellKeys)
+      ? parsed.answeredCellKeys.filter((item): item is RoundCellKey => typeof item === "string")
+      : [],
+  };
+}
+
+export function clearGameState(): void {
+  if (!canUseStorage()) return;
+
+  window.localStorage.removeItem(PLAYERS_KEY);
+  const prefix = `${STORAGE_PREFIX}:round:`;
+  const keysToRemove: string[] = [];
+
+  for (let i = 0; i < window.localStorage.length; i += 1) {
+    const key = window.localStorage.key(i);
+    if (key && key.startsWith(prefix)) {
+      keysToRemove.push(key);
+    }
+  }
+
+  keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+}
