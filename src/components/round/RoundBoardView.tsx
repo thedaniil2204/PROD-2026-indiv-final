@@ -1,6 +1,7 @@
 import React from "react";
 import RoundPlayerCard from "@/components/round/RoundPlayerCard";
 import type { RoundTopic } from "@/types/game";
+import type { CharacterAppearance } from "@/types/character";
 import { getCellKey } from "@/lib/game/generateRoundLayout";
 
 
@@ -17,7 +18,7 @@ type RoundBoardViewProps = {
   topics: RoundTopic[];
   answeredCellKeys: string[];
   onCellClick: (topicId: number, points: number) => void;
-  players: Array<{ id: string; name: string; score: number }>;
+  players: Array<{ id: string; name: string; score: number; appearance?: CharacterAppearance }>;
 };
 
 
@@ -42,9 +43,7 @@ export default function RoundBoardView({ topics, answeredCellKeys, onCellClick, 
         >
           {topics.map((topic) => (
             <React.Fragment key={topic.id}>
-              <button
-                type="button"
-                onClick={() => onCellClick(topic.id, 0)}
+              <div
                 className={`${CELL_BASE_CLASS} text-center font-medium`}
                 style={{
                   color: "var(--color-text)",
@@ -52,7 +51,7 @@ export default function RoundBoardView({ topics, answeredCellKeys, onCellClick, 
                 }}
               >
                 {topic.label}
-              </button>
+              </div>
               {topic.questions.map((question) => (
                 (() => {
                   const isAnswered = answeredCellKeys.includes(getCellKey(topic.id, question.points));
@@ -89,8 +88,13 @@ export default function RoundBoardView({ topics, answeredCellKeys, onCellClick, 
           borderStyle: "solid",
         }}
       >
-        {players.map((player, index) => (
-          <RoundPlayerCard key={index} name={player.name} score={player.score.toString()} />
+        {players.map((player) => (
+          <RoundPlayerCard
+            key={player.id}
+            name={player.name}
+            score={player.score.toString()}
+            appearance={player.appearance}
+          />
         ))}
       </aside>
     </>

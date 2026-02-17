@@ -42,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
+# private local docs for author only
+/internal-docs/
+

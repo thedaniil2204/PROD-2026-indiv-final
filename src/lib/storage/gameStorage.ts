@@ -1,8 +1,12 @@
 import type { RoundCellKey, RoundState } from "@/types/game";
+import type { CharacterAppearance } from "@/types/character";
 
 export type StoredRoundPlayer = {
   id: string;
   name: string;
+  key?: string;
+  characterIndex?: number;
+  appearance?: CharacterAppearance;
   score: number;
 };
 
@@ -42,6 +46,7 @@ export function loadRoundState(roundId: string): RoundState | null {
   if (!canUseStorage()) return null;
   const parsed = safeParse<RoundState>(window.localStorage.getItem(roundStateKey(roundId)));
   if (!parsed) return null;
+  if (parsed.roundId && parsed.roundId !== roundId) return null;
 
   return {
     roundId: parsed.roundId ?? roundId,

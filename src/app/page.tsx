@@ -8,33 +8,25 @@ import AddPlayerButton from "@/components/start/AddPlayerButton";
 import StartGameButton from "@/components/start/StartGameButton";
 import CharacterEditorScreen from "@/components/start/CharacterEditorScreen";
 import { clearGameState, savePlayers } from "@/lib/storage/gameStorage";
-
-export type Screen = "start" | "character-editor";
-
-export type Player = {
-  name: string;
-  key: string;
-  characterIndex?: number;
-};
-
-const INITIAL_PLAYERS: Player[] = [
-  { name: "", key: "" },
-  { name: "", key: "" },
-  { name: "", key: "" },
-];
-const MIN_PLAYERS = 2;
-const MAX_PLAYERS = 6;
-const MIN_NAME_LENGTH = 2;
-const MAX_NAME_LENGTH = 20;
-const SPACE_KEY_TOKEN = "__SPACE_KEY__";
+import type { CharacterAppearance } from "@/types/character";
+import {
+  buildPreparedPlayers,
+  INITIAL_PLAYERS,
+  MAX_NAME_LENGTH,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  Screen,
+  type StartPlayer,
+  validateStartPlayers,
+} from "@/features/start/model/playerSetup";
 
 export default function StartPage() {
   const router = useRouter();
   const [screen, setScreen] = useState<Screen>("start");
   const [editingPlayerIndex, setEditingPlayerIndex] = useState<number | null>(null);
-  const [players, setPlayers] = useState<Player[]>(() => [...INITIAL_PLAYERS]);
+  const [players, setPlayers] = useState<StartPlayer[]>(() => [...INITIAL_PLAYERS]);
 
-  const updatePlayer = useCallback((index: number, patch: Partial<Player>) => {
+  const updatePlayer = useCallback((index: number, patch: Partial<StartPlayer>) => {
     setPlayers((prev) => {
       const next = [...prev];
       next[index] = { ...next[index], ...patch };
@@ -60,18 +52,18 @@ export default function StartPage() {
     setEditingPlayerIndex(null);
   }, []);
 
-  const handleSaveCharacter = useCallback((index: number, data: { name: string; characterIndex: number }) => {
-    updatePlayer(index, { name: data.name, characterIndex: data.characterIndex });
+  const handleSaveCharacter = useCallback((index: number, data: { name: string; characterIndex: number; appearance: CharacterAppearance }) => {
+    updatePlayer(index, {
+      name: data.name,
+      characterIndex: data.characterIndex,
+      appearance: data.appearance,
+    });
     setScreen("start");
     setEditingPlayerIndex(null);
   }, [updatePlayer]);
 
   const handleStart = useCallback(() => {
-    const preparedPlayers = players.map((player, index) => ({
-      id: `p${index + 1}`,
-      name: player.name.trim() || `Игрок ${index + 1}`,
-      score: 0,
-    }));
+    const preparedPlayers = buildPreparedPlayers(players);
     clearGameState();
     savePlayers(preparedPlayers);
     router.push("/round/1");
@@ -100,50 +92,7 @@ export default function StartPage() {
       setScreen("start");
   }, []);
 
-  const validationErrors = useMemo(() => {
-    const errors: string[] = [];
-
-    if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) {
-      errors.push(`Количество игроков должно быть от ${MIN_PLAYERS} до ${MAX_PLAYERS}.`);
-    }
-
-    const trimmedNames = players.map((player) => player.name.trim());
-    const keys = players.map((player) => player.key);
-
-    const hasEmptyName = trimmedNames.some((name) => name.length === 0);
-    if (hasEmptyName) {
-      errors.push("Заполните имя каждого игрока.");
-    }
-
-    const hasShortName = trimmedNames.some((name) => name.length > 0 && name.length < MIN_NAME_LENGTH);
-    if (hasShortName) {
-      errors.push(`Имя игрока должно содержать минимум ${MIN_NAME_LENGTH} символа.`);
-    }
-
-    const hasTooLongName = trimmedNames.some((name) => name.length > MAX_NAME_LENGTH);
-    if (hasTooLongName) {
-      errors.push(`Имя игрока не должно превышать ${MAX_NAME_LENGTH} символов.`);
-    }
-
-    const hasEmptyKey = keys.some((key) => key.length === 0);
-    if (hasEmptyKey) {
-      errors.push("Назначьте клавишу ответа каждому игроку.");
-    }
-
-    const normalizedNameSet = new Set(trimmedNames.map((name) => name.toLowerCase()).filter(Boolean));
-    if (normalizedNameSet.size !== trimmedNames.filter(Boolean).length) {
-      errors.push("Имена игроков должны быть уникальными.");
-    }
-
-    const normalizedKeys = keys
-      .map((key) => (key === " " ? SPACE_KEY_TOKEN : key.trim()))
-      .filter(Boolean);
-    if (new Set(normalizedKeys).size !== normalizedKeys.length) {
-      errors.push("Клавиши игроков должны быть уникальными.");
-    }
-
-    return errors;
-  }, [players]);
+  const validationErrors = useMemo(() => validateStartPlayers(players), [players]);
 
   const canStartGame = validationErrors.length === 0;
 
@@ -197,6 +146,7 @@ export default function StartPage() {
                   onProfileClick={() => handleProfileClick(index)}
                   onRemove={() => handleRemovePlayer(index)}
                   canRemove={players.length > MIN_PLAYERS}
+                  appearance={player.appearance}
                 />
               ))}
             </div>
@@ -221,6 +171,7 @@ export default function StartPage() {
           <CharacterEditorScreen
             playerName={players[editingPlayerIndex]?.name ?? ""}
             initialCharacterIndex={players[editingPlayerIndex]?.characterIndex ?? 0}
+            initialAppearance={players[editingPlayerIndex]?.appearance}
             onBack={handleBackFromEditor}
             onSave={(data) => handleSaveCharacter(editingPlayerIndex, data)}
           />

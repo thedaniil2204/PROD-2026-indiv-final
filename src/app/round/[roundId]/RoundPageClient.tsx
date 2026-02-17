@@ -7,6 +7,7 @@ import RoundQuestionView from "@/components/round/RoundQuestionView";
 import {round1Data} from "@/lib/game/data/round1";
 import { generateRoundLayout, isRoundDataValid, findQuestionByCell, getCellKey  } from "@/lib/game/generateRoundLayout";
 import type { RoundQuestion } from "@/types/game";
+import type { CharacterAppearance } from "@/types/character";
 import { loadPlayers, loadRoundState, savePlayers, saveRoundState } from "@/lib/storage/gameStorage";
 
 
@@ -19,6 +20,9 @@ type RoundPageClientProps = {
 type RoundPlayer = {
   id: string;
   name: string;
+  key?: string;
+  characterIndex?: number;
+  appearance?: CharacterAppearance;
   score: number;
 };
 
@@ -29,9 +33,14 @@ const INITIAL_PLAYERS: RoundPlayer[] = [
 ];
 
 export default function RoundPageClient({ roundId }: RoundPageClientProps) {
-  const round = useMemo(() => {
-    return generateRoundLayout(round1Data);
+  const selectedRoundData = useMemo(() => {
+    // TODO: подключить round2Data при реализации второго раунда.
+    return round1Data;
   }, []);
+
+  const round = useMemo(() => {
+    return generateRoundLayout(selectedRoundData);
+  }, [selectedRoundData]);
 
   const findQuestionById = useCallback(
     (questionId: number | null): RoundQuestion | null => {
@@ -52,7 +61,10 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
 
   const [view, setView] = useState<View>(initialView);
   const [currentQuestion, setCurrentQuestion] = useState<RoundQuestion | null>(initialCurrentQuestion);
-  const [players, setPlayers] = useState<RoundPlayer[]>(() => loadPlayers() ?? INITIAL_PLAYERS);
+  const [players, setPlayers] = useState<RoundPlayer[]>(() => {
+    const loadedPlayers = loadPlayers();
+    return loadedPlayers && loadedPlayers.length > 0 ? loadedPlayers : INITIAL_PLAYERS;
+  });
   const isRoundValid = useMemo(() => isRoundDataValid(round), [round]);
   const [answeredCellKeys, setAnsweredCellKeys] = useState<string[]>(
     storedRoundState?.answeredCellKeys ?? []
@@ -69,17 +81,25 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
     setView("question");
   }, [round.topics, answeredCellKeys]);
 
+  const markQuestionAsAnswered = useCallback((question: RoundQuestion) => {
+    const cellKey = getCellKey(question.topicId, question.points);
+    setAnsweredCellKeys((prev) => {
+      if (prev.includes(cellKey)) return prev;
+      return [...prev, cellKey];
+    });
+  }, []);
+
+  const handleBackToBoard = useCallback(() => {
+    setCurrentQuestion(null);
+    setView("board");
+  }, []);
+
   const closeCurrentQuestion = useCallback(() => {
     if (currentQuestion) {
-      const cellKey = getCellKey(currentQuestion.topicId, currentQuestion.points);
-      setAnsweredCellKeys((prev) => {
-        if (prev.includes(cellKey)) return prev;
-        return [...prev, cellKey];
-      });
+      markQuestionAsAnswered(currentQuestion);
     }
-    setCurrentQuestion(null)
-    setView("board");
-  }, [currentQuestion]);
+    handleBackToBoard();
+  }, [currentQuestion, handleBackToBoard, markQuestionAsAnswered]);
 
   const normalizeAnswer = (value: string) => value.trim().toLowerCase();
 
@@ -149,7 +169,7 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
           <RoundQuestionView
             question={currentQuestion}
             players={players.map((player) => ({ id: player.id, name: player.name }))}
-            onBack={closeCurrentQuestion}
+            onBack={handleBackToBoard}
             onSubmitAnswer={handleSubmitAnswer}
           />
         )}

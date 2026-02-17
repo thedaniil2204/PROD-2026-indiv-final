@@ -22,11 +22,12 @@ export default function RoundQuestionView({
 }: RoundQuestionViewProps) {
   const [answerInput, setAnswerInput] = useState("");
   const [selectedPlayerId, setSelectedPlayerId] = useState(players[0]?.id ?? "");
+  const isSelectedPlayerPresent = players.some((player) => player.id === selectedPlayerId);
+  const activePlayerId = isSelectedPlayerPresent ? selectedPlayerId : players[0]?.id || "";
 
   const handleSubmit = () => {
-    const effectivePlayerId = selectedPlayerId || players[0]?.id || "";
-    if (!effectivePlayerId) return;
-    onSubmitAnswer(answerInput, effectivePlayerId);
+    if (!activePlayerId) return;
+    onSubmitAnswer(answerInput, activePlayerId);
     setAnswerInput("");
   };
 
@@ -50,7 +51,7 @@ export default function RoundQuestionView({
         )}
         <div className="w-full max-w-xl flex flex-col gap-3">
           <select
-            value={selectedPlayerId || players[0]?.id || ""}
+            value={activePlayerId}
             onChange={(event) => setSelectedPlayerId(event.target.value)}
             className="w-full px-4 py-3 rounded-xl border-2 border-(--color-border) bg-(--color-background-dark) text-white focus:outline-none focus:ring-2 focus:ring-(--color-accent)"
             style={{ fontSize: "var(--font-size-h7)" }}
@@ -74,7 +75,7 @@ export default function RoundQuestionView({
             onClick={handleSubmit}
             className={BACK_BUTTON_CLASS}
             style={{ color: "var(--color-text)", fontSize: "var(--font-size-h7)" }}
-            disabled={!question || (!selectedPlayerId && !players[0]?.id)}
+            disabled={!question || !activePlayerId}
           >
             Проверить
           </button>

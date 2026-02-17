@@ -1,19 +1,21 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
-import PlayerAvatarIcon from "@/components/start/PlayerAvatarIcon";
-import { CharacterOption, IconActionButton } from "@/components/start/CharacterEditorParts";
-
-const CHARACTER_OPTIONS_COUNT = 12;
+import CharacterPreview from "@/components/start/CharacterPreview";
+import { IconActionButton } from "@/components/start/CharacterEditorParts";
+import CharacterAppearanceControls from "@/components/start/editor/CharacterAppearanceControls";
+import { DEFAULT_APPEARANCE, type CharacterAppearance } from "@/types/character";
 
 export type CharacterEditorData = {
   name: string;
   characterIndex: number;
+  appearance: CharacterAppearance;
 };
 
 type CharacterEditorScreenProps = {
   playerName: string;
   initialCharacterIndex?: number;
+  initialAppearance?: CharacterAppearance;
   onBack: () => void;
   onSave?: (data: CharacterEditorData) => void;
 };
@@ -21,16 +23,18 @@ type CharacterEditorScreenProps = {
 export default function CharacterEditorScreen({
   playerName,
   initialCharacterIndex = 0,
+  initialAppearance = DEFAULT_APPEARANCE,
   onBack,
   onSave,
 }: CharacterEditorScreenProps) {
   const [name, setName] = useState(playerName);
-  const [selectedCharacterIndex, setSelectedCharacterIndex] = useState(initialCharacterIndex);
+  const selectedCharacterIndex = initialCharacterIndex;
+  const [appearance, setAppearance] = useState<CharacterAppearance>(initialAppearance);
 
   const handleConfirm = useCallback(() => {
-    onSave?.({ name, characterIndex: selectedCharacterIndex });
+    onSave?.({ name, characterIndex: selectedCharacterIndex, appearance });
     onBack();
-  }, [name, selectedCharacterIndex, onSave, onBack]);
+  }, [name, selectedCharacterIndex, appearance, onSave, onBack]);
 
   return (
     <div
@@ -57,7 +61,7 @@ export default function CharacterEditorScreen({
             borderColor: "var(--color-border)",
           }}
         >
-          <PlayerAvatarIcon size={120} />
+          <CharacterPreview appearance={appearance} size={200} />
         </div>
 
         <div className="flex flex-col gap-2 w-full max-w-[240px]">
@@ -101,23 +105,12 @@ export default function CharacterEditorScreen({
         className="flex-1 flex flex-col min-w-0"
         style={{ minHeight: 0 }}
       >
-        <div
-          className="grid gap-4 w-full h-full max-h-[600px] max-w-[600px] mx-auto"
-          style={{
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gridTemplateRows: "repeat(3, 1fr)",
-            gridAutoRows: "1fr",
-          }}
-        >
-          {Array.from({ length: CHARACTER_OPTIONS_COUNT }, (_, index) => (
-            <CharacterOption
-              key={index}
-              index={index}
-              isSelected={selectedCharacterIndex === index}
-              onSelect={setSelectedCharacterIndex}
-            />
-          ))}
-        </div>
+        <CharacterAppearanceControls
+          appearance={appearance}
+          onChange={setAppearance}
+        />
+
+        
       </div>
     </div>
   );

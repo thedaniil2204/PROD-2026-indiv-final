@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback } from "react";
-import PlayerAvatarIcon from "@/components/start/PlayerAvatarIcon";
+import CharacterPreview from "@/components/start/CharacterPreview";
+import { DEFAULT_APPEARANCE, type CharacterAppearance } from "@/types/character";
 
 export type PlayerCardProps = {
   name: string;
@@ -11,6 +12,7 @@ export type PlayerCardProps = {
   onProfileClick: () => void;
   onRemove?: () => void;
   canRemove?: boolean;
+  appearance?: CharacterAppearance;
 };
 
 function formatKeyLabel(key: string): string {
@@ -51,6 +53,7 @@ export default function PlayerCard({
   onProfileClick,
   onRemove,
   canRemove = false,
+  appearance,
 }: PlayerCardProps) {
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -82,7 +85,7 @@ export default function PlayerCard({
         }}
         aria-label="Редактор персонажа"
       >
-        <PlayerAvatarIcon />
+        <CharacterPreview appearance={appearance ?? DEFAULT_APPEARANCE} size={170} />
       </button>
 
       <div className="flex flex-col items-center gap-1.5 w-full">
