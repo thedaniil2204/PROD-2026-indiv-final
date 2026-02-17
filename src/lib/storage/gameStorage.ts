@@ -1,4 +1,4 @@
-import type { RoundCellKey, RoundState } from "@/types/game";
+import type { QuestionPhase, RoundCellKey, RoundState } from "@/types/game";
 import type { CharacterAppearance } from "@/types/character";
 
 export type StoredRoundPlayer = {
@@ -27,6 +27,25 @@ function safeParse<T>(raw: string | null): T | null {
   }
 }
 
+function toQuestionPhase(value: unknown): QuestionPhase {
+  if (
+    value === "idle" ||
+    value === "waiting_buzz" ||
+    value === "answering" ||
+    value === "resolved"
+  ) {
+    return value;
+  }
+  return "idle";
+}
+
+function toNullableNonNegativeNumber(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    return null;
+  }
+  return value;
+}
+
 export function savePlayers(players: StoredRoundPlayer[]): void {
   if (!canUseStorage()) return;
   window.localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
@@ -47,6 +66,7 @@ export function loadRoundState(roundId: string): RoundState | null {
   const parsed = safeParse<RoundState>(window.localStorage.getItem(roundStateKey(roundId)));
   if (!parsed) return null;
   if (parsed.roundId && parsed.roundId !== roundId) return null;
+  
 
   return {
     roundId: parsed.roundId ?? roundId,
@@ -55,6 +75,13 @@ export function loadRoundState(roundId: string): RoundState | null {
     answeredCellKeys: Array.isArray(parsed.answeredCellKeys)
       ? parsed.answeredCellKeys.filter((item): item is RoundCellKey => typeof item === "string")
       : [],
+    questionPhase: toQuestionPhase(parsed.questionPhase),
+    activeResponderId: typeof parsed.activeResponderId === "string" ? parsed.activeResponderId : null,
+    failedResponderIds: Array.isArray(parsed.failedResponderIds)
+      ? parsed.failedResponderIds.filter((item): item is string => typeof item === "string")
+      : [],
+    remainingSeconds: toNullableNonNegativeNumber(parsed.remainingSeconds),
+    chooserPlayerId: typeof parsed.chooserPlayerId === "string" ? parsed.chooserPlayerId : null,
   };
 }
 

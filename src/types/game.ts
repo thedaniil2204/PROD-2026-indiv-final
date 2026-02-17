@@ -27,14 +27,19 @@ export type RoundData = {
 }
 
 export type RoundCellKey = string
+export type QuestionPhase = "idle" | "waiting_buzz" | "answering" | "resolved"
 
 export type RoundState = {
     roundId: string;
     view: "board" | "question";
     currentQuestionId: number | null;
     answeredCellKeys: RoundCellKey[];
+    questionPhase: QuestionPhase
+    activeResponderId: string | null
+    failedResponderIds: string[]
+    remainingSeconds: number | null
+    chooserPlayerId: string | null
 };
 
 export type QuestionType = "regular" | "special"
-
-export type TopicTipe = "regular" | "special"
+export type TopicType = "regular" | "special"

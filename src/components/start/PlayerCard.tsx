@@ -2,6 +2,13 @@
 
 import React, { useCallback } from "react";
 import CharacterPreview from "@/components/start/CharacterPreview";
+import {
+  AVATAR_BUTTON_CLASS,
+  CARD_CLASS,
+  formatKeyLabel,
+  getPressedKey,
+  INPUT_BASE_CLASS,
+} from "@/components/start/playerCardModel";
 import { DEFAULT_APPEARANCE, type CharacterAppearance } from "@/types/character";
 
 export type PlayerCardProps = {
@@ -14,36 +21,6 @@ export type PlayerCardProps = {
   canRemove?: boolean;
   appearance?: CharacterAppearance;
 };
-
-function formatKeyLabel(key: string): string {
-  if (key === " ") return "Пробел";
-  return key || "";
-}
-
-function getPressedKey(event: React.KeyboardEvent<HTMLInputElement>): string {
-  if (event.key.length === 1) return event.key;
-  if (event.code === "Space") return " ";
-  return event.key;
-}
-
-const CARD_CLASS = [
-  "flex flex-col items-center gap-3 rounded-xl",
-  "border border-(--color-border) transition-colors",
-  "hover:border-(--color-accent)/50 cursor-default",
-].join(" ");
-
-const AVATAR_BUTTON_CLASS = [
-  "rounded-lg border-2 border-(--color-border)",
-  "flex items-center justify-center cursor-pointer",
-  "hover:border-(--color-accent) hover:bg-white/5 transition-colors",
-  "focus:outline-none focus:ring-2 focus:ring-(--color-accent) shrink-0",
-].join(" ");
-
-const INPUT_BASE_CLASS = [
-  "w-full px-2 py-1.5 rounded-lg border border-(--color-border)",
-  "bg-transparent text-center",
-  "focus:outline-none focus:ring-2 focus:ring-(--color-accent)",
-].join(" ");
 
 export default function PlayerCard({
   name,
