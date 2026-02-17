@@ -1,5 +1,5 @@
 import React from "react";
-import PlayerAvatarIcon from "@/components/start/PlayerAvatarIcon";
+
 
 const ACTION_BUTTON_CLASS = [
   "flex items-center justify-center rounded-full border-2 border-(--color-border)",
@@ -52,7 +52,6 @@ export function CharacterOption({ index, isSelected, onSelect }: CharacterOption
       aria-label={`Персонаж ${index + 1}`}
       aria-pressed={isSelected}
     >
-      <PlayerAvatarIcon size={48} />
     </button>
   );
 }
