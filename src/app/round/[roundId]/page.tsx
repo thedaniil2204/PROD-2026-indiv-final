@@ -12,4 +12,3 @@ export default async function RoundPage({ params }: RoundPageProps) {
   const { roundId } = await params;
   return <RoundPageClient roundId={roundId} />;
 }
-

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { round1Data } from "@/lib/game/data/round1";
+import { round1AuctionData, round1CatInBagData, round1Data } from "@/lib/game/data/round1";
 import {
   findQuestionByCell,
   generateRoundLayout,
@@ -18,13 +18,14 @@ import {
   moveToAnsweringState,
   moveToResolvedState,
   moveToWaitingBuzzState,
+  normalizeAnswer,
   openQuestionState,
   QUESTION_TIME_SECONDS,
 } from "@/features/round/model/roundStateMachine";
 import type { View } from "@/features/round/model/types";
 import { INITIAL_PLAYERS } from "@/features/round/model/types";
 import useRoundPersistence from "@/features/round/model/useRoundPersistence";
-import type { RoundQuestion } from "@/types/game";
+import type { QuestionPhase, RoundQuestion, SpecialQuestionBankItem } from "@/types/game";
 import type { RoundPlayer } from "./types";
 
 function matchesPlayerKey(playerKey: string | undefined, event: KeyboardEvent): boolean {
@@ -33,39 +34,37 @@ function matchesPlayerKey(playerKey: string | undefined, event: KeyboardEvent): 
   return event.key.toLowerCase() === playerKey.toLowerCase();
 }
 
+function pickRandomSpecialItem(pool: SpecialQuestionBankItem[]): SpecialQuestionBankItem | null {
+  if (pool.length === 0) return null;
+  const index = Math.floor(Math.random() * pool.length);
+  return pool[index];
+}
+
 export default function useRoundPageModel(roundId: string) {
   const closeDelayRef = useRef<number | null>(null);
   const round = useMemo(() => generateRoundLayout(round1Data), []);
   const isRoundValid = useMemo(() => isRoundDataValid(round), [round]);
-  const storedRoundState = useMemo(() => loadRoundState(roundId), [roundId]);
-  const initialPlayers = useMemo<RoundPlayer[]>(() => {
-    const loadedPlayers = loadPlayers();
-    return loadedPlayers && loadedPlayers.length > 0 ? loadedPlayers : INITIAL_PLAYERS;
-  }, []);
-  const defaultChooserPlayerId = initialPlayers[0]?.id ?? null;
-  const initialCurrentQuestion = findQuestionById(round.topics, storedRoundState?.currentQuestionId ?? null);
-  const initialView: View =
-    storedRoundState?.view === "question" && initialCurrentQuestion ? "question" : "board";
-
-  const [view, setView] = useState<View>(initialView);
-  const [currentQuestion, setCurrentQuestion] = useState<RoundQuestion | null>(initialCurrentQuestion);
-  const [answeredCellKeys, setAnsweredCellKeys] = useState<string[]>(storedRoundState?.answeredCellKeys ?? []);
-  const [questionPhase, setQuestionPhase] = useState(storedRoundState?.questionPhase ?? "idle");
-  const [activeResponderId, setActiveResponderId] = useState<string | null>(
-    storedRoundState?.activeResponderId ?? null
-  );
-  const [failedResponderIds, setFailedResponderIds] = useState<string[]>(
-    storedRoundState?.failedResponderIds ?? []
-  );
-  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(
-    storedRoundState?.remainingSeconds ??
-      (storedRoundState?.questionPhase === "waiting_buzz" ? QUESTION_TIME_SECONDS : null)
-  );
-  const [chooserPlayerId, setChooserPlayerId] = useState<string | null>(
-    storedRoundState?.chooserPlayerId ?? defaultChooserPlayerId
-  );
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [view, setView] = useState<View>("board");
+  const [currentQuestion, setCurrentQuestion] = useState<RoundQuestion | null>(null);
+  const [answeredCellKeys, setAnsweredCellKeys] = useState<string[]>([]);
+  const [questionPhase, setQuestionPhase] = useState<QuestionPhase>("idle");
+  const [activeResponderId, setActiveResponderId] = useState<string | null>(null);
+  const [failedResponderIds, setFailedResponderIds] = useState<string[]>([]);
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [chooserPlayerId, setChooserPlayerId] = useState<string | null>(INITIAL_PLAYERS[0]?.id ?? null);
   const [answerFeedback, setAnswerFeedback] = useState<"correct" | "incorrect" | null>(null);
-  const [players, setPlayers] = useState<RoundPlayer[]>(initialPlayers);
+  const [specialLabel, setSpecialLabel] = useState<string | null>(null);
+  const [specialQuestion, setSpecialQuestion] = useState<string | null>(null);
+  const [specialAnswer, setSpecialAnswer] = useState<string | null>(null);
+  const [catTargetPlayerId, setCatTargetPlayerId] = useState<string | null>(null);
+  const [catStake, setCatStake] = useState<number | null>(null);
+  const [auctionCurrentBid, setAuctionCurrentBid] = useState<number | null>(null);
+  const [auctionResponderId, setAuctionResponderId] = useState<string | null>(null);
+  const [auctionTurnPlayerId, setAuctionTurnPlayerId] = useState<string | null>(null);
+  const [auctionPassedPlayerIds, setAuctionPassedPlayerIds] = useState<string[]>([]);
+  const [players, setPlayers] = useState<RoundPlayer[]>(INITIAL_PLAYERS);
+  const defaultChooserPlayerId = players[0]?.id ?? INITIAL_PLAYERS[0]?.id ?? null;
 
   const runtimeState = useMemo(
     () => ({
@@ -76,6 +75,98 @@ export default function useRoundPageModel(roundId: string) {
       chooserPlayerId,
     }),
     [questionPhase, activeResponderId, failedResponderIds, remainingSeconds, chooserPlayerId]
+  );
+
+  const specialState = useMemo(
+    () => ({
+      specialLabel,
+      specialQuestion,
+      specialAnswer,
+      catTargetPlayerId,
+      catStake,
+      auctionCurrentBid,
+      auctionResponderId,
+      auctionTurnPlayerId,
+      auctionPassedPlayerIds,
+    }),
+    [
+      specialLabel,
+      specialQuestion,
+      specialAnswer,
+      catTargetPlayerId,
+      catStake,
+      auctionCurrentBid,
+      auctionResponderId,
+      auctionTurnPlayerId,
+      auctionPassedPlayerIds,
+    ]
+  );
+
+  useEffect(() => {
+    const restoreTimer = window.setTimeout(() => {
+      const loadedPlayers = loadPlayers();
+      const nextPlayers =
+        loadedPlayers && loadedPlayers.length > 0 ? (loadedPlayers as RoundPlayer[]) : INITIAL_PLAYERS;
+      setPlayers(nextPlayers);
+
+      const restoredState = loadRoundState(roundId);
+      if (!restoredState) {
+        setChooserPlayerId(nextPlayers[0]?.id ?? null);
+        setIsHydrated(true);
+        return;
+      }
+
+      const restoredQuestion = findQuestionById(round.topics, restoredState.currentQuestionId);
+      setView(restoredState.view === "question" && restoredQuestion ? "question" : "board");
+      setCurrentQuestion(restoredQuestion);
+      setAnsweredCellKeys(restoredState.answeredCellKeys);
+      setQuestionPhase(restoredState.questionPhase);
+      setActiveResponderId(restoredState.activeResponderId);
+      setFailedResponderIds(restoredState.failedResponderIds);
+      setRemainingSeconds(
+        restoredState.remainingSeconds ??
+          (restoredState.questionPhase === "waiting_buzz" ? QUESTION_TIME_SECONDS : null)
+      );
+      setChooserPlayerId(restoredState.chooserPlayerId ?? nextPlayers[0]?.id ?? null);
+      setSpecialLabel(restoredState.specialLabel);
+      setSpecialQuestion(restoredState.specialQuestion);
+      setSpecialAnswer(restoredState.specialAnswer);
+      setCatTargetPlayerId(restoredState.catTargetPlayerId);
+      setCatStake(restoredState.catStake);
+      setAuctionCurrentBid(restoredState.auctionCurrentBid);
+      setAuctionResponderId(restoredState.auctionResponderId);
+      setAuctionTurnPlayerId(restoredState.auctionTurnPlayerId);
+      setAuctionPassedPlayerIds(restoredState.auctionPassedPlayerIds);
+      setIsHydrated(true);
+    }, 0);
+
+    return () => window.clearTimeout(restoreTimer);
+  }, [roundId, round.topics]);
+
+  const resetSpecialState = useCallback(() => {
+    setSpecialLabel(null);
+    setSpecialQuestion(null);
+    setSpecialAnswer(null);
+    setCatTargetPlayerId(null);
+    setCatStake(null);
+    setAuctionCurrentBid(null);
+    setAuctionResponderId(null);
+    setAuctionTurnPlayerId(null);
+    setAuctionPassedPlayerIds([]);
+  }, []);
+
+  const getNextAuctionTurn = useCallback(
+    (currentPlayerId: string | null, passedIds: string[]) => {
+      const activeIds = players
+        .filter((player) => !passedIds.includes(player.id))
+        .map((player) => player.id);
+      if (activeIds.length === 0) return null;
+      if (!currentPlayerId) return activeIds[0];
+      const currentIndex = activeIds.indexOf(currentPlayerId);
+      if (currentIndex === -1) return activeIds[0];
+      return activeIds[(currentIndex + 1) % activeIds.length];
+    },
+    [players]
   );
 
   const handleCellClick = useCallback(
@@ -89,16 +180,56 @@ export default function useRoundPageModel(roundId: string) {
       if (!question) return;
       const activeChooserPlayerId = chooserPlayerId ?? defaultChooserPlayerId;
       setCurrentQuestion(question);
-      const openedState = openQuestionState(activeChooserPlayerId);
-      setQuestionPhase(openedState.questionPhase);
-      setActiveResponderId(openedState.activeResponderId);
-      setFailedResponderIds(openedState.failedResponderIds);
-      setRemainingSeconds(openedState.remainingSeconds);
-      setChooserPlayerId(openedState.chooserPlayerId);
+      resetSpecialState();
+
+      if (question.type === "cat_in_bag") {
+        const catItem = pickRandomSpecialItem(round1CatInBagData);
+        setSpecialLabel(catItem?.label ?? "Кот в мешке");
+        setSpecialQuestion(catItem?.question ?? question.question);
+        setSpecialAnswer(catItem?.answer ?? question.answer);
+        setQuestionPhase("cat_choose_target");
+        setActiveResponderId(null);
+        setFailedResponderIds([]);
+        setRemainingSeconds(null);
+        setChooserPlayerId(activeChooserPlayerId);
+      } else if (question.type === "auction") {
+        const auctionItem = pickRandomSpecialItem(round1AuctionData);
+        setSpecialLabel(auctionItem?.label ?? "Аукцион");
+        setSpecialQuestion(auctionItem?.question ?? question.question);
+        setSpecialAnswer(auctionItem?.answer ?? question.answer);
+        const initialBid = question.points;
+        const initialPassed = players
+          .filter((player) => player.score < initialBid)
+          .map((player) => player.id);
+        setAuctionCurrentBid(initialBid);
+        setAuctionPassedPlayerIds(initialPassed);
+        setAuctionResponderId(null);
+        setAuctionTurnPlayerId(getNextAuctionTurn(activeChooserPlayerId, initialPassed));
+        setQuestionPhase("auction_bidding");
+        setActiveResponderId(null);
+        setFailedResponderIds([]);
+        setRemainingSeconds(null);
+        setChooserPlayerId(activeChooserPlayerId);
+      } else {
+        const openedState = openQuestionState(activeChooserPlayerId);
+        setQuestionPhase(openedState.questionPhase);
+        setActiveResponderId(openedState.activeResponderId);
+        setFailedResponderIds(openedState.failedResponderIds);
+        setRemainingSeconds(openedState.remainingSeconds);
+        setChooserPlayerId(openedState.chooserPlayerId);
+      }
       setAnswerFeedback(null);
       setView("question");
     },
-    [round.topics, answeredCellKeys, chooserPlayerId, defaultChooserPlayerId]
+    [
+      round.topics,
+      answeredCellKeys,
+      chooserPlayerId,
+      defaultChooserPlayerId,
+      players,
+      resetSpecialState,
+      getNextAuctionTurn,
+    ]
   );
 
   const handleBackToBoard = useCallback(() => {
@@ -113,8 +244,9 @@ export default function useRoundPageModel(roundId: string) {
     setFailedResponderIds(closedState.failedResponderIds);
     setRemainingSeconds(closedState.remainingSeconds);
     setAnswerFeedback(null);
+    resetSpecialState();
     setView("board");
-  }, [chooserPlayerId]);
+  }, [chooserPlayerId, resetSpecialState]);
 
   const closeCurrentQuestion = useCallback(
     (question: RoundQuestion, nextChooserPlayerId: string | null) => {
@@ -127,6 +259,7 @@ export default function useRoundPageModel(roundId: string) {
       setRemainingSeconds(resolvedState.remainingSeconds);
       setChooserPlayerId(resolvedState.chooserPlayerId);
       setAnswerFeedback(null);
+      resetSpecialState();
       setCurrentQuestion(null);
       const closedState = closeQuestionState(nextChooserPlayerId);
       setQuestionPhase(closedState.questionPhase);
@@ -135,19 +268,151 @@ export default function useRoundPageModel(roundId: string) {
       setRemainingSeconds(closedState.remainingSeconds);
       setView("board");
     },
-    [runtimeState]
+    [runtimeState, resetSpecialState]
   );
+
+  const resolveAnswerWithDelay = useCallback(
+    (params: { isCorrect: boolean; onAfterDelay: () => void }) => {
+      setQuestionPhase("resolved");
+      setRemainingSeconds(null);
+      setAnswerFeedback(params.isCorrect ? "correct" : "incorrect");
+      if (closeDelayRef.current) {
+        window.clearTimeout(closeDelayRef.current);
+      }
+      closeDelayRef.current = window.setTimeout(() => {
+        closeDelayRef.current = null;
+        params.onAfterDelay();
+      }, 1400);
+    },
+    []
+  );
+
+  const handleSelectCatTarget = useCallback((playerId: string) => {
+    if (questionPhase !== "cat_choose_target") return;
+    setCatTargetPlayerId(playerId);
+    setQuestionPhase("cat_choose_stake");
+  }, [questionPhase]);
+
+  const handleSelectCatStake = useCallback((stake: number) => {
+    if (questionPhase !== "cat_choose_stake") return;
+    if (!catTargetPlayerId) return;
+    setCatStake(stake);
+    setActiveResponderId(catTargetPlayerId);
+    setQuestionPhase("cat_answering");
+  }, [questionPhase, catTargetPlayerId]);
+
+  const handleAuctionPlaceBid = useCallback((bid: number) => {
+    if (!currentQuestion) return;
+    if (questionPhase !== "auction_bidding") return;
+    if (!auctionTurnPlayerId) return;
+    const bidder = players.find((player) => player.id === auctionTurnPlayerId);
+    if (!bidder) return;
+    if (auctionPassedPlayerIds.includes(bidder.id)) return;
+    const minimumBid = auctionResponderId ? (auctionCurrentBid ?? currentQuestion.points) + 1 : currentQuestion.points;
+    if (!Number.isFinite(bid) || bid < minimumBid || bid > bidder.score) return;
+
+    const leader = players.find((player) => player.id === auctionResponderId);
+    const isLeaderAllIn = Boolean(leader && auctionCurrentBid !== null && auctionCurrentBid === leader.score);
+    if (isLeaderAllIn && bid !== bidder.score) return;
+
+    setAuctionCurrentBid(bid);
+    setAuctionResponderId(bidder.id);
+    const nextTurn = getNextAuctionTurn(bidder.id, auctionPassedPlayerIds);
+    if (!nextTurn || nextTurn === bidder.id) {
+      setQuestionPhase("auction_answering");
+      setActiveResponderId(bidder.id);
+      return;
+    }
+    setAuctionTurnPlayerId(nextTurn);
+  }, [
+    currentQuestion,
+    questionPhase,
+    auctionTurnPlayerId,
+    players,
+    auctionPassedPlayerIds,
+    auctionResponderId,
+    auctionCurrentBid,
+    getNextAuctionTurn,
+  ]);
+
+  const handleAuctionPass = useCallback(() => {
+    if (!currentQuestion) return;
+    if (questionPhase !== "auction_bidding") return;
+    if (!auctionTurnPlayerId) return;
+    if (auctionPassedPlayerIds.includes(auctionTurnPlayerId)) return;
+
+    const nextPassed = [...auctionPassedPlayerIds, auctionTurnPlayerId];
+    setAuctionPassedPlayerIds(nextPassed);
+
+    const remainingActiveIds = players
+      .map((player) => player.id)
+      .filter((id) => !nextPassed.includes(id));
+
+    if (auctionResponderId && remainingActiveIds.length <= 1 && remainingActiveIds.includes(auctionResponderId)) {
+      setQuestionPhase("auction_answering");
+      setActiveResponderId(auctionResponderId);
+      setAuctionTurnPlayerId(null);
+      return;
+    }
+
+    if (!auctionResponderId && remainingActiveIds.length === 0) {
+      closeCurrentQuestion(currentQuestion, chooserPlayerId ?? defaultChooserPlayerId);
+      return;
+    }
+
+    const nextTurn = getNextAuctionTurn(auctionTurnPlayerId, nextPassed);
+    setAuctionTurnPlayerId(nextTurn);
+  }, [
+    currentQuestion,
+    questionPhase,
+    auctionTurnPlayerId,
+    auctionPassedPlayerIds,
+    players,
+    auctionResponderId,
+    closeCurrentQuestion,
+    chooserPlayerId,
+    defaultChooserPlayerId,
+    getNextAuctionTurn,
+  ]);
 
   const handleSubmitAnswer = useCallback(
     (value: string, playerId: string) => {
       if (!currentQuestion) return;
-      if (questionPhase !== "answering") return;
       if (!activeResponderId || playerId !== activeResponderId) return;
+      const expectedAnswer = specialAnswer ?? currentQuestion.answer;
+      const isCorrect = normalizeAnswer(value) === normalizeAnswer(expectedAnswer);
+
+      if (questionPhase === "cat_answering") {
+        if (!catStake || !catTargetPlayerId) return;
+        const delta = isCorrect ? catStake : -catStake;
+        setPlayers((prev) =>
+          prev.map((player) => (player.id === playerId ? { ...player, score: player.score + delta } : player))
+        );
+        resolveAnswerWithDelay({
+          isCorrect,
+          onAfterDelay: () => closeCurrentQuestion(currentQuestion, catTargetPlayerId),
+        });
+        return;
+      }
+
+      if (questionPhase === "auction_answering") {
+        if (!auctionCurrentBid || !auctionResponderId) return;
+        const delta = isCorrect ? auctionCurrentBid : -auctionCurrentBid;
+        setPlayers((prev) =>
+          prev.map((player) => (player.id === playerId ? { ...player, score: player.score + delta } : player))
+        );
+        resolveAnswerWithDelay({
+          isCorrect,
+          onAfterDelay: () => closeCurrentQuestion(currentQuestion, auctionResponderId),
+        });
+        return;
+      }
+
+      if (questionPhase !== "answering") return;
       if (!canPlayerAnswer(playerId, failedResponderIds)) return;
       const answeringState = moveToAnsweringState(runtimeState, playerId);
       setQuestionPhase(answeringState.questionPhase);
       const delta = getScoreDelta(currentQuestion, value);
-      const isCorrect = delta > 0;
       setActiveResponderId(answeringState.activeResponderId);
       setPlayers((prev) =>
         prev.map((player) => (player.id === playerId ? { ...player, score: player.score + delta } : player))
@@ -156,42 +421,38 @@ export default function useRoundPageModel(roundId: string) {
         setFailedResponderIds((prev) => (prev.includes(playerId) ? prev : [...prev, playerId]));
       }
 
-      setQuestionPhase("resolved");
-      setRemainingSeconds(null);
-      setAnswerFeedback(isCorrect ? "correct" : "incorrect");
-
-      if (closeDelayRef.current) {
-        window.clearTimeout(closeDelayRef.current);
-      }
       const nextFailedResponderIds = failedResponderIds.includes(playerId)
         ? failedResponderIds
         : [...failedResponderIds, playerId];
 
-      closeDelayRef.current = window.setTimeout(() => {
-        closeDelayRef.current = null;
-        if (isCorrect) {
-          closeCurrentQuestion(currentQuestion, playerId);
-          return;
-        }
+      resolveAnswerWithDelay({
+        isCorrect,
+        onAfterDelay: () => {
+          if (isCorrect) {
+            closeCurrentQuestion(currentQuestion, playerId);
+            return;
+          }
 
-        const hasPlayersWithAttempts = players.some((player) =>
-          canPlayerAnswer(player.id, nextFailedResponderIds)
-        );
-        if (!hasPlayersWithAttempts) {
-          closeCurrentQuestion(currentQuestion, chooserPlayerId ?? defaultChooserPlayerId);
-          return;
-        }
+          const hasPlayersWithAttempts = players.some((player) =>
+            canPlayerAnswer(player.id, nextFailedResponderIds)
+          );
+          if (!hasPlayersWithAttempts) {
+            closeCurrentQuestion(currentQuestion, chooserPlayerId ?? defaultChooserPlayerId);
+            return;
+          }
 
-        const waitingState = moveToWaitingBuzzState(runtimeState, nextFailedResponderIds);
-        setQuestionPhase(waitingState.questionPhase);
-        setActiveResponderId(waitingState.activeResponderId);
-        setFailedResponderIds(waitingState.failedResponderIds);
-        setRemainingSeconds(waitingState.remainingSeconds);
-        setAnswerFeedback(null);
-      }, 1400);
+          const waitingState = moveToWaitingBuzzState(runtimeState, nextFailedResponderIds);
+          setQuestionPhase(waitingState.questionPhase);
+          setActiveResponderId(waitingState.activeResponderId);
+          setFailedResponderIds(waitingState.failedResponderIds);
+          setRemainingSeconds(waitingState.remainingSeconds);
+          setAnswerFeedback(null);
+        },
+      });
     },
     [
       currentQuestion,
+      activeResponderId,
       failedResponderIds,
       closeCurrentQuestion,
       chooserPlayerId,
@@ -199,13 +460,19 @@ export default function useRoundPageModel(roundId: string) {
       players,
       runtimeState,
       questionPhase,
-      activeResponderId,
+      specialAnswer,
+      catStake,
+      catTargetPlayerId,
+      auctionCurrentBid,
+      auctionResponderId,
+      resolveAnswerWithDelay,
     ]
   );
 
   useEffect(() => {
+    if (!isHydrated) return;
     savePlayers(players);
-  }, [players]);
+  }, [isHydrated, players]);
 
   useEffect(() => {
     if (view !== "question") return;
@@ -265,12 +532,18 @@ export default function useRoundPageModel(roundId: string) {
   }, []);
 
   useRoundPersistence({
+    isHydrated,
     roundId,
     view,
     currentQuestionId: currentQuestion?.id ?? null,
     answeredCellKeys,
     runtimeState: runtimeState ?? INITIAL_QUESTION_RUNTIME_STATE,
+    specialState,
   });
+
+  const catStakeOptions = roundId === "2" ? [200, 1000] : [100, 500];
+  const auctionMinimumBid = currentQuestion?.points ?? 0;
+  const auctionTurnPlayer = players.find((player) => player.id === auctionTurnPlayerId) ?? null;
 
   return {
     round,
@@ -288,6 +561,20 @@ export default function useRoundPageModel(roundId: string) {
     chooserPlayerId,
     remainingSeconds,
     answerFeedback,
+    specialLabel,
+    specialQuestion,
+    catTargetPlayerId,
+    catStake,
+    catStakeOptions,
+    auctionCurrentBid,
+    auctionResponderId,
+    auctionTurnPlayerId,
+    auctionMinimumBid,
+    auctionTurnPlayerMaxBid: auctionTurnPlayer?.score ?? null,
+    handleSelectCatTarget,
+    handleSelectCatStake,
+    handleAuctionPlaceBid,
+    handleAuctionPass,
   };
 }
 

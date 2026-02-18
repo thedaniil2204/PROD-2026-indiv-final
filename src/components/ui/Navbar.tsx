@@ -20,7 +20,7 @@ export default function Navbar({ title, leftLabel, showRightIcons }: NavbarProps
       }}
     >
       <nav
-        className="flex items-center justify-between w-full px-6 py-4 border-b border-[var(--color-border)]"
+        className="flex items-center justify-between w-full px-6 py-4 border-b border-(--color-border)"
         aria-label="Навигация"
         style={{
           maxWidth: "var(--content-max-width)",
@@ -64,14 +64,28 @@ export default function Navbar({ title, leftLabel, showRightIcons }: NavbarProps
                 className="p-1 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center"
                 aria-label="Корзина"
               >
-                <Image src="/cart.svg" alt="" width={24} height={24} className="shrink-0" />
+                <Image
+                  src="/cart.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="shrink-0"
+                  style={{ width: 24, height: 24 }}
+                />
               </button>
               <button
                 type="button"
                 className="p-1 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center"
                 aria-label="Настройки"
               >
-                <Image src="/Slider_03.svg" alt="" width={24} height={24} className="shrink-0" />
+                <Image
+                  src="/Slider_03.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="shrink-0"
+                  style={{ width: 24, height: 24 }}
+                />
               </button>
             </>
           ) : (

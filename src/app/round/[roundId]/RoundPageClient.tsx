@@ -27,6 +27,20 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
     chooserPlayerId,
     remainingSeconds,
     answerFeedback,
+    specialLabel,
+    specialQuestion,
+    catTargetPlayerId,
+    catStake,
+    catStakeOptions,
+    auctionCurrentBid,
+    auctionResponderId,
+    auctionTurnPlayerId,
+    auctionMinimumBid,
+    auctionTurnPlayerMaxBid,
+    handleSelectCatTarget,
+    handleSelectCatStake,
+    handleAuctionPlaceBid,
+    handleAuctionPass,
   } = useRoundPageModel(roundId);
 
   if (!isRoundValid) {
@@ -71,8 +85,27 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
             activeResponderId={activeResponderId}
             remainingSeconds={remainingSeconds}
             answerFeedback={answerFeedback}
+            questionType={currentQuestion?.type ?? "regular"}
+            specialLabel={specialLabel}
+            specialQuestion={specialQuestion}
+            catTargetPlayerId={catTargetPlayerId}
+            catStake={catStake}
+            catStakeOptions={catStakeOptions}
+            auctionCurrentBid={auctionCurrentBid}
+            auctionResponderId={auctionResponderId}
+            auctionTurnPlayerId={auctionTurnPlayerId}
+            auctionMinimumBid={auctionMinimumBid}
+            auctionTurnPlayerMaxBid={auctionTurnPlayerMaxBid}
+            onSelectCatTarget={handleSelectCatTarget}
+            onSelectCatStake={handleSelectCatStake}
+            onAuctionPlaceBid={handleAuctionPlaceBid}
+            onAuctionPass={handleAuctionPass}
             isWaitingBuzz={questionPhase === "waiting_buzz"}
-            isAnswering={questionPhase === "answering"}
+            isAnswering={
+              questionPhase === "answering" ||
+              questionPhase === "cat_answering" ||
+              questionPhase === "auction_answering"
+            }
             onBack={handleBackToBoard}
             onSubmitAnswer={handleSubmitAnswer}
           />

@@ -3,11 +3,15 @@ import type { QuestionType, RoundCellKey, RoundData, RoundQuestion, RoundTopic }
 type GenerateRoundLayoutOptions = {
   shuffleTopics?: boolean;
   specialQuestionsCount?: number;
+  catInBagCount?: number;
+  auctionCount?: number;
 };
 
 const DEFAULT_OPTIONS: Required<GenerateRoundLayoutOptions> = {
   shuffleTopics: false,
   specialQuestionsCount: 0,
+  catInBagCount: 0,
+  auctionCount: 0,
 };
 
 const ALLOWED_POINTS = [100, 200, 300, 400, 500];
@@ -40,15 +44,51 @@ function markSpecialQuestions(topics: RoundTopic[], specialQuestionsCount: numbe
 
   const questions = flattenQuestions(topics);
   const shuffled = shuffleArray(questions);
-  const specialIds = new Set(
-    shuffled.slice(0, Math.min(specialQuestionsCount, questions.length)).map((question) => question.id)
+  const selectedIds = shuffled.slice(0, Math.min(specialQuestionsCount, questions.length)).map((question) => question.id);
+  const catInBagIds = new Set(
+    selectedIds.filter((_, index) => index % 2 === 0)
+  );
+  const auctionIds = new Set(
+    selectedIds.filter((_, index) => index % 2 !== 0)
   );
 
   return topics.map((topic) => ({
     ...topic,
     questions: topic.questions.map((question) => ({
       ...question,
-      type: (specialIds.has(question.id) ? "special" : "regular") as QuestionType,
+      type: (catInBagIds.has(question.id)
+        ? "cat_in_bag"
+        : auctionIds.has(question.id)
+          ? "auction"
+          : "regular") as QuestionType,
+    })),
+  }));
+}
+
+function markTypedSpecialQuestions(
+  topics: RoundTopic[],
+  catInBagCount: number,
+  auctionCount: number
+): RoundTopic[] {
+  if (catInBagCount <= 0 && auctionCount <= 0) return topics;
+
+  const questions = shuffleArray(flattenQuestions(topics));
+  const catCount = Math.min(catInBagCount, questions.length);
+  const catIds = new Set(questions.slice(0, catCount).map((question) => question.id));
+  const auctionPool = questions.filter((question) => !catIds.has(question.id));
+  const auctionIds = new Set(
+    auctionPool.slice(0, Math.min(auctionCount, auctionPool.length)).map((question) => question.id)
+  );
+
+  return topics.map((topic) => ({
+    ...topic,
+    questions: topic.questions.map((question) => ({
+      ...question,
+      type: (catIds.has(question.id)
+        ? "cat_in_bag"
+        : auctionIds.has(question.id)
+          ? "auction"
+          : "regular") as QuestionType,
     })),
   }));
 }
@@ -100,6 +140,11 @@ export function generateRoundLayout(
 
   if (config.shuffleTopics) {
     round.topics = shuffleArray(round.topics);
+  }
+
+  if (config.catInBagCount > 0 || config.auctionCount > 0) {
+    round.topics = markTypedSpecialQuestions(round.topics, config.catInBagCount, config.auctionCount);
+    return round;
   }
 
   round.topics = markSpecialQuestions(round.topics, config.specialQuestionsCount);

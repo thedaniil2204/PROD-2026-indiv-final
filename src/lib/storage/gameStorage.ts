@@ -32,7 +32,12 @@ function toQuestionPhase(value: unknown): QuestionPhase {
     value === "idle" ||
     value === "waiting_buzz" ||
     value === "answering" ||
-    value === "resolved"
+    value === "resolved" ||
+    value === "cat_choose_target" ||
+    value === "cat_choose_stake" ||
+    value === "cat_answering" ||
+    value === "auction_bidding" ||
+    value === "auction_answering"
   ) {
     return value;
   }
@@ -44,6 +49,14 @@ function toNullableNonNegativeNumber(value: unknown): number | null {
     return null;
   }
   return value;
+}
+
+function toNullableString(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function toStringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
 export function savePlayers(players: StoredRoundPlayer[]): void {
@@ -76,12 +89,19 @@ export function loadRoundState(roundId: string): RoundState | null {
       ? parsed.answeredCellKeys.filter((item): item is RoundCellKey => typeof item === "string")
       : [],
     questionPhase: toQuestionPhase(parsed.questionPhase),
-    activeResponderId: typeof parsed.activeResponderId === "string" ? parsed.activeResponderId : null,
-    failedResponderIds: Array.isArray(parsed.failedResponderIds)
-      ? parsed.failedResponderIds.filter((item): item is string => typeof item === "string")
-      : [],
+    activeResponderId: toNullableString(parsed.activeResponderId),
+    failedResponderIds: toStringArray(parsed.failedResponderIds),
     remainingSeconds: toNullableNonNegativeNumber(parsed.remainingSeconds),
-    chooserPlayerId: typeof parsed.chooserPlayerId === "string" ? parsed.chooserPlayerId : null,
+    chooserPlayerId: toNullableString(parsed.chooserPlayerId),
+    specialLabel: toNullableString(parsed.specialLabel),
+    specialQuestion: toNullableString(parsed.specialQuestion),
+    specialAnswer: toNullableString(parsed.specialAnswer),
+    catTargetPlayerId: toNullableString(parsed.catTargetPlayerId),
+    catStake: toNullableNonNegativeNumber(parsed.catStake),
+    auctionCurrentBid: toNullableNonNegativeNumber(parsed.auctionCurrentBid),
+    auctionResponderId: toNullableString(parsed.auctionResponderId),
+    auctionTurnPlayerId: toNullableString(parsed.auctionTurnPlayerId),
+    auctionPassedPlayerIds: toStringArray(parsed.auctionPassedPlayerIds),
   };
 }
 

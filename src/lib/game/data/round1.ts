@@ -1,6 +1,14 @@
-import type { QuestionType, RoundData, RoundQuestion, RoundTopic } from "@/types/game";
+import type {
+  QuestionType,
+  RoundData,
+  RoundQuestion,
+  RoundTopic,
+  SpecialQuestionBankItem,
+} from "@/types/game";
 
 const ROUND1_POINTS = [100, 200, 300, 400, 500] as const;
+const ROUND1_CAT_IN_BAG_IDS = new Set<number>([13, 45]);
+const ROUND1_AUCTION_IDS = new Set<number>([24, 52]);
 
 type TopicSeed = {
   id: number;
@@ -111,3 +119,71 @@ export const round1Data: RoundData = {
 };
 
 export { ROUND1_POINTS };
+
+function getRound1QuestionType(questionId: number): QuestionType {
+  if (ROUND1_CAT_IN_BAG_IDS.has(questionId)) return "cat_in_bag";
+  if (ROUND1_AUCTION_IDS.has(questionId)) return "auction";
+  return "regular";
+}
+
+round1Data.topics = round1Data.topics.map((topic) => ({
+  ...topic,
+  questions: topic.questions.map((question) => ({
+    ...question,
+    type: getRound1QuestionType(question.id),
+  })),
+}));
+
+export const round1CatInBagData: SpecialQuestionBankItem[] = [
+  {
+    id: "cat-r1-1",
+    label: "Космос",
+    question: "Какая планета в Солнечной системе известна своими яркими кольцами?",
+    answer: "Сатурн",
+  },
+  {
+    id: "cat-r1-2",
+    label: "Кино",
+    question: "Как зовут волшебника-наставника Гарри Поттера в Хогвартсе?",
+    answer: "Альбус Дамблдор",
+  },
+  {
+    id: "cat-r1-3",
+    label: "Музыка",
+    question: "Сколько струн у классической гитары?",
+    answer: "Шесть",
+  },
+  {
+    id: "cat-r1-4",
+    label: "География",
+    question: "Какой океан самый большой на Земле?",
+    answer: "Тихий океан",
+  },
+];
+
+export const round1AuctionData: SpecialQuestionBankItem[] = [
+  {
+    id: "auction-r1-1",
+    label: "Технологии",
+    question: "Как расшифровывается аббревиатура CPU?",
+    answer: "Central Processing Unit",
+  },
+  {
+    id: "auction-r1-2",
+    label: "История",
+    question: "В каком году началась Великая Отечественная война?",
+    answer: "1941",
+  },
+  {
+    id: "auction-r1-3",
+    label: "Литература",
+    question: "Кто написал роман \"Преступление и наказание\"?",
+    answer: "Федор Достоевский",
+  },
+  {
+    id: "auction-r1-4",
+    label: "Биология",
+    question: "Какой орган человека отвечает за перекачку крови?",
+    answer: "Сердце",
+  },
+];

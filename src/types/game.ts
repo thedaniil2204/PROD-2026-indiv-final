@@ -15,6 +15,13 @@ export type RoundQuestion = {
     type: QuestionType;
 };
 
+export type SpecialQuestionBankItem = {
+    id: string;
+    label: string;
+    question: string;
+    answer: string;
+};
+
 export type RoundTopic = {
     id: number;
     label: string;
@@ -27,7 +34,16 @@ export type RoundData = {
 }
 
 export type RoundCellKey = string
-export type QuestionPhase = "idle" | "waiting_buzz" | "answering" | "resolved"
+export type QuestionPhase =
+    | "idle"
+    | "waiting_buzz"
+    | "answering"
+    | "resolved"
+    | "cat_choose_target"
+    | "cat_choose_stake"
+    | "cat_answering"
+    | "auction_bidding"
+    | "auction_answering"
 
 export type RoundState = {
     roundId: string;
@@ -39,7 +55,16 @@ export type RoundState = {
     failedResponderIds: string[]
     remainingSeconds: number | null
     chooserPlayerId: string | null
+    specialLabel: string | null
+    specialQuestion: string | null
+    specialAnswer: string | null
+    catTargetPlayerId: string | null
+    catStake: number | null
+    auctionCurrentBid: number | null
+    auctionResponderId: string | null
+    auctionTurnPlayerId: string | null
+    auctionPassedPlayerIds: string[]
 };
 
-export type QuestionType = "regular" | "special"
+export type QuestionType = "regular" | "cat_in_bag" | "auction"
 export type TopicType = "regular" | "special"

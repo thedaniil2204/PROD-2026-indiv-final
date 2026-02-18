@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import type { RoundQuestion } from "@/types/game";
+import type { QuestionType, RoundQuestion } from "@/types/game";
 
 const BACK_BUTTON_CLASS = [
   "px-6 py-3 rounded-xl border-2 border-(--color-border)",
@@ -13,6 +13,21 @@ type RoundQuestionViewProps = {
   activeResponderId: string | null;
   remainingSeconds: number | null;
   answerFeedback: "correct" | "incorrect" | null;
+  questionType: QuestionType;
+  specialLabel: string | null;
+  specialQuestion: string | null;
+  catTargetPlayerId: string | null;
+  catStake: number | null;
+  catStakeOptions: number[];
+  auctionCurrentBid: number | null;
+  auctionResponderId: string | null;
+  auctionTurnPlayerId: string | null;
+  auctionMinimumBid: number;
+  auctionTurnPlayerMaxBid: number | null;
+  onSelectCatTarget: (playerId: string) => void;
+  onSelectCatStake: (stake: number) => void;
+  onAuctionPlaceBid: (bid: number) => void;
+  onAuctionPass: () => void;
   isWaitingBuzz: boolean;
   isAnswering: boolean;
   onBack: () => void;
@@ -25,12 +40,28 @@ export default function RoundQuestionView({
   activeResponderId,
   remainingSeconds,
   answerFeedback,
+  questionType,
+  specialLabel,
+  specialQuestion,
+  catTargetPlayerId,
+  catStake,
+  catStakeOptions,
+  auctionCurrentBid,
+  auctionResponderId,
+  auctionTurnPlayerId,
+  auctionMinimumBid,
+  auctionTurnPlayerMaxBid,
+  onSelectCatTarget,
+  onSelectCatStake,
+  onAuctionPlaceBid,
+  onAuctionPass,
   isWaitingBuzz,
   isAnswering,
   onBack,
   onSubmitAnswer,
 }: RoundQuestionViewProps) {
   const [answerInput, setAnswerInput] = useState("");
+  const [auctionBidInput, setAuctionBidInput] = useState("");
   const activePlayerId = activeResponderId ?? "";
 
   const formatKey = (value: string | null) => {
@@ -52,6 +83,16 @@ export default function RoundQuestionView({
   const seconds = displaySeconds % 60;
   const timerText = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   const playersHotkeysText = players.map((player) => `${player.name}: ${formatKey(player.key)}`).join("  |  ");
+  const displayedQuestion = specialQuestion ?? question?.question ?? "Вопрос не найден";
+  const isCatFlow = questionType === "cat_in_bag";
+  const isAuctionFlow = questionType === "auction";
+  const isCatTargetSelection = isCatFlow && !catTargetPlayerId;
+  const isCatStakeSelection = isCatFlow && !!catTargetPlayerId && !catStake;
+  const isAuctionBidding = isAuctionFlow && !isAnswering && !!auctionTurnPlayerId;
+  const auctionTurnPlayerName =
+    players.find((player) => player.id === auctionTurnPlayerId)?.name ?? "—";
+  const auctionResponderName =
+    players.find((player) => player.id === auctionResponderId)?.name ?? "—";
   const isCorrectFeedback = answerFeedback === "correct";
   const isIncorrectFeedback = answerFeedback === "incorrect";
   const timerBorderClass = isCorrectFeedback
@@ -78,6 +119,11 @@ export default function RoundQuestionView({
         <div className="w-full max-w-[1180px] rounded-2xl  px-3 py-3">
           <div className="flex flex-wrap items-center justify-center gap-10">
             <section className="w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light) text-white/85 h-[190px] flex flex-col justify-center">
+              {specialLabel && (
+                <p style={{ fontSize: "var(--font-size-h7)" }}>
+                  Спецрежим: <span className="text-white font-medium">{specialLabel}</span>
+                </p>
+              )}
               <p style={{ fontSize: "var(--font-size-h7)" }}>
                 Отвечает: <span className="text-white font-medium">{activeResponderName ?? "еще не выбран"}</span>
               </p>
@@ -118,11 +164,86 @@ export default function RoundQuestionView({
             </div>
 
             <div className="w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light) text-white/90 h-[190px] flex items-center justify-center text-center">
-              <p style={{ fontSize: "var(--font-size-h6)" }}>
-                {isWaitingBuzz
-                  ? "Для ответа нажмите свою клавишу"
-                  : "Введите ответ в поле ниже и нажмите Проверить"}
-              </p>
+              {isCatTargetSelection ? (
+                <div className="w-full flex flex-col gap-2">
+                  <p style={{ fontSize: "var(--font-size-h7)" }}>Кому передать Кота в мешке?</p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {players.map((player) => (
+                      <button
+                        key={player.id}
+                        type="button"
+                        onClick={() => onSelectCatTarget(player.id)}
+                        className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+                      >
+                        {player.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : isCatStakeSelection ? (
+                <div className="w-full flex flex-col gap-2">
+                  <p style={{ fontSize: "var(--font-size-h7)" }}>Выберите ставку:</p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {catStakeOptions.map((stake) => (
+                      <button
+                        key={stake}
+                        type="button"
+                        onClick={() => onSelectCatStake(stake)}
+                        className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+                      >
+                        {stake}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : isAuctionBidding ? (
+                <div className="w-full flex flex-col gap-2">
+                  <p style={{ fontSize: "var(--font-size-h7)" }}>
+                    Ход: <span className="text-white">{auctionTurnPlayerName}</span>
+                  </p>
+                  <p style={{ fontSize: "var(--font-size-h7)" }}>
+                    Текущая ставка: <span className="text-white">{auctionCurrentBid ?? auctionMinimumBid}</span>
+                  </p>
+                  <input
+                    type="number"
+                    value={auctionBidInput}
+                    onChange={(event) => setAuctionBidInput(event.target.value)}
+                    min={auctionMinimumBid}
+                    max={auctionTurnPlayerMaxBid ?? undefined}
+                    placeholder="Ставка"
+                    className="w-full px-3 py-1.5 rounded-lg border border-(--color-border) bg-(--color-background-dark) text-white"
+                  />
+                  <div className="flex gap-2 justify-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const bidValue = Number(auctionBidInput);
+                        if (!Number.isFinite(bidValue)) return;
+                        onAuctionPlaceBid(bidValue);
+                        setAuctionBidInput("");
+                      }}
+                      className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+                    >
+                      Сделать ставку
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onAuctionPass}
+                      className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+                    >
+                      Пас
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p style={{ fontSize: "var(--font-size-h6)" }}>
+                  {isWaitingBuzz
+                    ? "Для ответа нажмите свою клавишу"
+                    : isAuctionFlow && auctionResponderId
+                      ? `Отвечает победитель аукциона: ${auctionResponderName}`
+                      : "Введите ответ в поле ниже и нажмите Проверить"}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -131,7 +252,7 @@ export default function RoundQuestionView({
           className="w-full max-w-[900px] text-center text-white rounded-2xl px-5 py-3 bg-(--color-background-light)"
           style={{ fontSize: "var(--font-size-h5)" }}
         >
-          {question?.question ?? "Вопрос не найден"}
+          {displayedQuestion}
         </p>
 
         <div className="w-full max-w-[760px] flex flex-wrap items-center justify-center gap-3">
