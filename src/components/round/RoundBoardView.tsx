@@ -18,11 +18,24 @@ type RoundBoardViewProps = {
   topics: RoundTopic[];
   answeredCellKeys: string[];
   onCellClick: (topicId: number, points: number) => void;
-  players: Array<{ id: string; name: string; score: number; appearance?: CharacterAppearance }>;
+  chooserPlayerId: string | null;
+  players: Array<{
+    id: string;
+    name: string;
+    key?: string;
+    score: number;
+    appearance?: CharacterAppearance;
+  }>;
 };
 
 
-export default function RoundBoardView({ topics, answeredCellKeys, onCellClick, players }: RoundBoardViewProps) {
+export default function RoundBoardView({
+  topics,
+  answeredCellKeys,
+  onCellClick,
+  chooserPlayerId,
+  players,
+}: RoundBoardViewProps) {
   return (
     <>
       <main
@@ -93,6 +106,8 @@ export default function RoundBoardView({ topics, answeredCellKeys, onCellClick, 
             key={player.id}
             name={player.name}
             score={player.score.toString()}
+            keyLabel={player.key}
+            isChooser={chooserPlayerId === player.id}
             appearance={player.appearance}
           />
         ))}

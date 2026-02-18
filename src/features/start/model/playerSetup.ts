@@ -15,7 +15,7 @@ export const INITIAL_PLAYERS: StartPlayer[] = [
   { name: "", key: "" },
 ];
 
-export const MIN_PLAYERS = 2;
+export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 6;
 export const MIN_NAME_LENGTH = 2;
 export const MAX_NAME_LENGTH = 20;

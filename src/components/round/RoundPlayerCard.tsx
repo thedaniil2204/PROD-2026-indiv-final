@@ -7,15 +7,30 @@ import { DEFAULT_APPEARANCE, type CharacterAppearance } from "@/types/character"
 export type RoundPlayerCardProps = {
   name: string;
   score: string;
+  keyLabel?: string;
+  isChooser?: boolean;
   appearance?: CharacterAppearance;
 };
 
-export default function RoundPlayerCard({ name, score, appearance }: RoundPlayerCardProps) {
+function formatKeyLabel(value?: string): string {
+  if (!value) return "—";
+  if (value === " ") return "Пробел";
+  return value.toUpperCase();
+}
+
+export default function RoundPlayerCard({
+  name,
+  score,
+  keyLabel,
+  isChooser = false,
+  appearance,
+}: RoundPlayerCardProps) {
   return (
     <article
       className={[
         "flex flex-col items-center gap-2 rounded-xl",
-        "border border-(--color-border) transition-colors",
+        isChooser ? "border-2 border-(--color-accent)" : "border border-(--color-border)",
+        "transition-colors",
         "bg-(--color-background-light)",
       ].join(" ")}
       style={{
@@ -55,6 +70,12 @@ export default function RoundPlayerCard({ name, score, appearance }: RoundPlayer
           {score}
         </span>
       </div>
+      <p
+        className="var(--color-text)"
+        style={{ fontSize: "calc(var(--round-card-input-font-size) - 2px)" }}
+      >
+        Клавиша: {formatKeyLabel(keyLabel)}
+      </p>
     </article>
   );
 }

@@ -9,7 +9,12 @@ const BACK_BUTTON_CLASS = [
 
 type RoundQuestionViewProps = {
   question: RoundQuestion | null;
-  players: Array<{ id: string; name: string }>;
+  players: Array<{ id: string; name: string; key: string | null }>;
+  activeResponderId: string | null;
+  remainingSeconds: number | null;
+  answerFeedback: "correct" | "incorrect" | null;
+  isWaitingBuzz: boolean;
+  isAnswering: boolean;
   onBack: () => void;
   onSubmitAnswer: (value: string, playerId: string) => void;
 };
@@ -17,13 +22,22 @@ type RoundQuestionViewProps = {
 export default function RoundQuestionView({
   question,
   players,
+  activeResponderId,
+  remainingSeconds,
+  answerFeedback,
+  isWaitingBuzz,
+  isAnswering,
   onBack,
   onSubmitAnswer,
 }: RoundQuestionViewProps) {
   const [answerInput, setAnswerInput] = useState("");
-  const [selectedPlayerId, setSelectedPlayerId] = useState(players[0]?.id ?? "");
-  const isSelectedPlayerPresent = players.some((player) => player.id === selectedPlayerId);
-  const activePlayerId = isSelectedPlayerPresent ? selectedPlayerId : players[0]?.id || "";
+  const activePlayerId = activeResponderId ?? "";
+
+  const formatKey = (value: string | null) => {
+    if (!value) return "—";
+    if (value === " ") return "Пробел";
+    return value.toUpperCase();
+  };
 
   const handleSubmit = () => {
     if (!activePlayerId) return;
@@ -31,55 +45,116 @@ export default function RoundQuestionView({
     setAnswerInput("");
   };
 
+  const activeResponderName =
+    players.find((player) => player.id === activeResponderId)?.name ?? null;
+  const displaySeconds = remainingSeconds ?? 30;
+  const minutes = Math.floor(displaySeconds / 60);
+  const seconds = displaySeconds % 60;
+  const timerText = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  const playersHotkeysText = players.map((player) => `${player.name}: ${formatKey(player.key)}`).join("  |  ");
+  const isCorrectFeedback = answerFeedback === "correct";
+  const isIncorrectFeedback = answerFeedback === "incorrect";
+  const timerBorderClass = isCorrectFeedback
+    ? "border-[#00e676]"
+    : isIncorrectFeedback
+      ? "border-[#ff1f1f]"
+      : "border-[#d8c7ff]";
+  const timerAriaLabel = isCorrectFeedback
+    ? "Ответ верный"
+    : isIncorrectFeedback
+      ? "Ответ неверный"
+      : "Таймер ответа";
+
   return (
     <main
       className="flex-1 min-w-0 flex flex-col overflow-hidden rounded-xl border-2 border-(--color-border)"
       style={{
-        padding: "var(--content-margin)",
+        padding: "12px",
         backgroundColor: "var(--color-background-dark)",
         borderStyle: "solid",
       }}
     >
-      <div className="flex flex-col items-center justify-center gap-8 flex-1">
-        <p className="text-white/90" style={{ fontSize: "var(--font-size-h5)" }}>
+      <div className="flex flex-col items-center gap-3 flex-1 min-h-0">
+        <div className="w-full max-w-[1180px] rounded-2xl  px-3 py-3">
+          <div className="flex flex-wrap items-center justify-center gap-10">
+            <section className="w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light) text-white/85 h-[190px] flex flex-col justify-center">
+              <p style={{ fontSize: "var(--font-size-h7)" }}>
+                Отвечает: <span className="text-white font-medium">{activeResponderName ?? "еще не выбран"}</span>
+              </p>
+              <p style={{ fontSize: "var(--font-size-h7)" }}>
+                Клавиши: <span className="text-white font-medium">{playersHotkeysText}</span>
+              </p>
+              {question && (
+                <p className="text-white/75" style={{ fontSize: "var(--font-size-h7)" }}>
+                  Тема #{question.topicId}, {question.points} очков
+                </p>
+              )}
+            </section>
+
+            <div
+              className={`w-[248px] h-[248px] rounded-full border-12 ${timerBorderClass} flex items-center justify-center bg-[#080128]/90 shadow-[0_0_0_14px_rgba(9,0,40,0.7)]`}
+              aria-label={timerAriaLabel}
+            >
+              {isCorrectFeedback ? (
+                <svg width="132" height="132" viewBox="0 0 132 132" fill="none" aria-hidden>
+                  <path
+                    d="M28 70 L54 96 L104 42"
+                    stroke="#00e676"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              ) : isIncorrectFeedback ? (
+                <svg width="132" height="132" viewBox="0 0 132 132" fill="none" aria-hidden>
+                  <path d="M34 34 L98 98" stroke="#ff1f1f" strokeWidth="8" strokeLinecap="round" />
+                  <path d="M98 34 L34 98" stroke="#ff1f1f" strokeWidth="8" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <span className="text-white/90 tracking-wide" style={{ fontSize: "var(--font-size-h3)" }}>
+                  {timerText}
+                </span>
+              )}
+            </div>
+
+            <div className="w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light) text-white/90 h-[190px] flex items-center justify-center text-center">
+              <p style={{ fontSize: "var(--font-size-h6)" }}>
+                {isWaitingBuzz
+                  ? "Для ответа нажмите свою клавишу"
+                  : "Введите ответ в поле ниже и нажмите Проверить"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p
+          className="w-full max-w-[900px] text-center text-white rounded-2xl px-5 py-3 bg-(--color-background-light)"
+          style={{ fontSize: "var(--font-size-h5)" }}
+        >
           {question?.question ?? "Вопрос не найден"}
         </p>
-        {question && (
-          <p className="text-white/70" style={{ fontSize: "var(--font-size-h7)" }}>
-            Тема #{question.topicId}, {question.points} очков
-          </p>
-        )}
-        <div className="w-full max-w-xl flex flex-col gap-3">
-          <select
-            value={activePlayerId}
-            onChange={(event) => setSelectedPlayerId(event.target.value)}
-            className="w-full px-4 py-3 rounded-xl border-2 border-(--color-border) bg-(--color-background-dark) text-white focus:outline-none focus:ring-2 focus:ring-(--color-accent)"
-            style={{ fontSize: "var(--font-size-h7)" }}
-          >
-            {players.map((player) => (
-              <option key={player.id} value={player.id}>
-                {player.name}
-              </option>
-            ))}
-          </select>
+
+        <div className="w-full max-w-[760px] flex flex-wrap items-center justify-center gap-3">
           <input
             type="text"
             value={answerInput}
             onChange={(event) => setAnswerInput(event.target.value)}
             placeholder="Введите ответ"
-            className="w-full px-4 py-3 rounded-xl border-2 border-(--color-border) bg-transparent text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-(--color-accent)"
+            className="w-[520px] max-w-full px-4 py-2 rounded-xl border-2 border-(--color-border) bg-(--color-background-light) text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-(--color-accent)"
             style={{ fontSize: "var(--font-size-h7)" }}
+            disabled={!question || !isAnswering || !activePlayerId}
           />
           <button
             type="button"
             onClick={handleSubmit}
             className={BACK_BUTTON_CLASS}
             style={{ color: "var(--color-text)", fontSize: "var(--font-size-h7)" }}
-            disabled={!question || !activePlayerId}
+            disabled={!question || !activePlayerId || !isAnswering}
           >
             Проверить
           </button>
         </div>
+
         <button
           type="button"
           onClick={onBack}

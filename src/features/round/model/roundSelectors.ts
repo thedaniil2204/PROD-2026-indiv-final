@@ -13,7 +13,9 @@ export function findQuestionById(
   return null;
 }
 
-export function toQuestionPlayers(players: RoundPlayer[]): Array<{ id: string; name: string }> {
-  return players.map((player) => ({ id: player.id, name: player.name }));
+export function toQuestionPlayers(
+  players: RoundPlayer[]
+): Array<{ id: string; name: string; key: string | null }> {
+  return players.map((player) => ({ id: player.id, name: player.name, key: player.key ?? null }));
 }
 

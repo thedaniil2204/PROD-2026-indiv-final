@@ -22,6 +22,11 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
     handleCellClick,
     handleBackToBoard,
     handleSubmitAnswer,
+    questionPhase,
+    activeResponderId,
+    chooserPlayerId,
+    remainingSeconds,
+    answerFeedback,
   } = useRoundPageModel(roundId);
 
   if (!isRoundValid) {
@@ -55,6 +60,7 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
             topics={round.topics}
             answeredCellKeys={answeredCellKeys}
             onCellClick={handleCellClick}
+            chooserPlayerId={chooserPlayerId}
             players={players}
           />
         )}
@@ -62,6 +68,11 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
           <RoundQuestionView
             question={currentQuestion}
             players={toQuestionPlayers(players)}
+            activeResponderId={activeResponderId}
+            remainingSeconds={remainingSeconds}
+            answerFeedback={answerFeedback}
+            isWaitingBuzz={questionPhase === "waiting_buzz"}
+            isAnswering={questionPhase === "answering"}
             onBack={handleBackToBoard}
             onSubmitAnswer={handleSubmitAnswer}
           />
