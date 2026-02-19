@@ -1,39 +1,14 @@
 import React, { useState } from "react";
-import Image from "next/image";
-import type { QuestionType, RoundQuestion } from "@/types/game";
+import LeftInfoPanel from "@/components/round/question/LeftInfoPanel";
+import TimerCircle from "@/components/round/question/TimerCircle";
+import RightActionPanel from "@/components/round/question/RightActionPanel";
+import type { RoundQuestionViewProps } from "@/components/round/question/RoundQuestionView.types";
 
 const BACK_BUTTON_CLASS = [
   "px-6 py-3 rounded-xl border-2 border-(--color-border)",
   "bg-(--color-background-dark) hover:border-(--color-accent) hover:bg-(--color-accent)/20",
   "focus:outline-none focus:ring-2 focus:ring-(--color-accent) transition-colors",
 ].join(" ");
-
-type RoundQuestionViewProps = {
-  question: RoundQuestion | null;
-  players: Array<{ id: string; name: string; key: string | null }>;
-  activeResponderId: string | null;
-  remainingSeconds: number | null;
-  answerFeedback: "correct" | "incorrect" | null;
-  questionType: QuestionType;
-  specialLabel: string | null;
-  specialQuestion: string | null;
-  catTargetPlayerId: string | null;
-  catStake: number | null;
-  catStakeOptions: number[];
-  auctionCurrentBid: number | null;
-  auctionResponderId: string | null;
-  auctionTurnPlayerId: string | null;
-  auctionMinimumBid: number;
-  auctionTurnPlayerMaxBid: number | null;
-  onSelectCatTarget: (playerId: string) => void;
-  onSelectCatStake: (stake: number) => void;
-  onAuctionPlaceBid: (bid: number) => void;
-  onAuctionPass: () => void;
-  isWaitingBuzz: boolean;
-  isAnswering: boolean;
-  onBack: () => void;
-  onSubmitAnswer: (value: string, playerId: string) => void;
-};
 
 export default function RoundQuestionView({
   question,
@@ -62,7 +37,6 @@ export default function RoundQuestionView({
   onSubmitAnswer,
 }: RoundQuestionViewProps) {
   const [answerInput, setAnswerInput] = useState("");
-  const [auctionBidInput, setAuctionBidInput] = useState("");
   const activePlayerId = activeResponderId ?? "";
 
   const formatKey = (value: string | null) => {
@@ -122,163 +96,46 @@ export default function RoundQuestionView({
       <div className="flex flex-col items-center gap-3 flex-1 min-h-0">
         <div className="w-full max-w-[1180px] rounded-2xl  px-3 py-3">
           <div className="flex flex-wrap items-center justify-center gap-10">
-            <section className="w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light) text-white/85 h-[190px] flex flex-col justify-center">
-              {specialLabel && (
-                <p style={{ fontSize: "var(--font-size-h7)" }}>
-                  Спецрежим: <span className="text-white font-medium">{specialLabel}</span>
-                </p>
-              )}
-              <p style={{ fontSize: "var(--font-size-h7)" }}>
-                Отвечает: <span className="text-white font-medium">{activeResponderName ?? "еще не выбран"}</span>
-              </p>
-              <p style={{ fontSize: "var(--font-size-h7)" }}>
-                Клавиши: <span className="text-white font-medium">{playersHotkeysText}</span>
-              </p>
-              {question && (
-                <p className="text-white/75" style={{ fontSize: "var(--font-size-h7)" }}>
-                  Тема #{question.topicId}, {question.points} очков
-                </p>
-              )}
-            </section>
+            <LeftInfoPanel
+              specialLabel={specialLabel}
+              activeResponderName={activeResponderName}
+              playersHotkeysText={playersHotkeysText}
+              question={question}
+            />
 
-            {isSpecialFlow ? (
-              <div
-                className="w-[248px] h-[248px] rounded-full flex items-center justify-center bg-[#ccb8e8] shadow-[0_0_0_14px_rgba(9,0,40,0.7)]"
-                aria-label={isAuctionFlow ? "Аукцион" : "Кот в мешке"}
-              >
-                <Image
-                  src={specialIconSrc}
-                  alt=""
-                  width={132}
-                  height={132}
-                  className="object-contain"
-                  style={{ width: 500, height: 500 }}
-                />
-              </div>
-            ) : (
-              <div
-                className={`w-[248px] h-[248px] rounded-full border-12 ${timerBorderClass} flex items-center justify-center bg-[#080128]/90 shadow-[0_0_0_14px_rgba(9,0,40,0.7)]`}
-                aria-label={timerAriaLabel}
-              >
-                {isCorrectFeedback ? (
-                  <svg width="132" height="132" viewBox="0 0 132 132" fill="none" aria-hidden>
-                    <path
-                      d="M28 70 L54 96 L104 42"
-                      stroke="#00e676"
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                ) : isIncorrectFeedback ? (
-                  <svg width="132" height="132" viewBox="0 0 132 132" fill="none" aria-hidden>
-                    <path d="M34 34 L98 98" stroke="#ff1f1f" strokeWidth="8" strokeLinecap="round" />
-                    <path d="M98 34 L34 98" stroke="#ff1f1f" strokeWidth="8" strokeLinecap="round" />
-                  </svg>
-                ) : (
-                  <span className="text-white/90 tracking-wide" style={{ fontSize: "var(--font-size-h3)" }}>
-                    {timerText}
-                  </span>
-                )}
-              </div>
-            )}
+            <TimerCircle
+              isSpecialFlow={isSpecialFlow}
+              isAuctionFlow={isAuctionFlow}
+              specialIconSrc={specialIconSrc}
+              timerAriaLabel={timerAriaLabel}
+              timerBorderClass={timerBorderClass}
+              isCorrectFeedback={isCorrectFeedback}
+              isIncorrectFeedback={isIncorrectFeedback}
+              timerText={timerText}
+            />
 
-            <div
-              className={[
-                "w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light)",
-                "text-white/90 h-[190px] flex items-center justify-center text-center",
-                isAuctionUnavailable ? "border-2 border-[#ff1f1f]" : "",
-              ].join(" ")}
-            >
-              {isCatTargetSelection ? (
-                <div className="w-full flex flex-col gap-2">
-                  <p style={{ fontSize: "var(--font-size-h7)" }}>Кому передать Кота в мешке?</p>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {players.map((player) => (
-                      <button
-                        key={player.id}
-                        type="button"
-                        onClick={() => onSelectCatTarget(player.id)}
-                        className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
-                      >
-                        {player.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : isCatStakeSelection ? (
-                <div className="w-full flex flex-col gap-2">
-                  <p style={{ fontSize: "var(--font-size-h7)" }}>
-                    Тема кота: <span className="text-white">{specialLabel ?? "—"}</span>
-                  </p>
-                  <p style={{ fontSize: "var(--font-size-h7)" }}>Выберите ставку:</p>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {catStakeOptions.map((stake) => (
-                      <button
-                        key={stake}
-                        type="button"
-                        onClick={() => onSelectCatStake(stake)}
-                        className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
-                      >
-                        {stake}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : isAuctionBidding ? (
-                <div className="w-full flex flex-col gap-2">
-                  <p style={{ fontSize: "var(--font-size-h7)" }}>
-                    Ход: <span className="text-white">{auctionTurnPlayerName}</span>
-                  </p>
-                  <p style={{ fontSize: "var(--font-size-h7)" }}>
-                    Текущая ставка: <span className="text-white">{auctionCurrentBid ?? auctionMinimumBid}</span>
-                  </p>
-                  <p style={{ fontSize: "var(--font-size-h7)" }}>
-                    Лидер торгов: <span className="text-white">{auctionResponderName}</span>
-                  </p>
-                  <input
-                    type="number"
-                    value={auctionBidInput}
-                    onChange={(event) => setAuctionBidInput(event.target.value)}
-                    min={auctionMinimumBid}
-                    max={auctionTurnPlayerMaxBid ?? undefined}
-                    placeholder="Ставка"
-                    className="w-full px-3 py-1.5 rounded-lg border border-(--color-border) bg-(--color-background-dark) text-white"
-                  />
-                  <div className="flex gap-2 justify-center">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const bidValue = Number(auctionBidInput);
-                        if (!Number.isFinite(bidValue)) return;
-                        onAuctionPlaceBid(bidValue);
-                        setAuctionBidInput("");
-                      }}
-                      className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
-                    >
-                      Сделать ставку
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onAuctionPass}
-                      className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
-                    >
-                      Пас
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <p style={{ fontSize: "var(--font-size-h6)" }}>
-                  {isWaitingBuzz
-                    ? "Для ответа нажмите свою клавишу"
-                    : isAuctionUnavailable
-                      ? "Аукцион недоступен: ни у кого нет минимальной ставки. Вопрос закрывается."
-                    : isAuctionFlow && auctionResponderId
-                      ? `Отвечает победитель аукциона: ${auctionResponderName}`
-                      : "Введите ответ в поле ниже и нажмите Проверить"}
-                </p>
-              )}
-            </div>
+            <RightActionPanel
+              players={players}
+              isCatTargetSelection={isCatTargetSelection}
+              isCatStakeSelection={isCatStakeSelection}
+              isAuctionBidding={isAuctionBidding}
+              isAuctionUnavailable={isAuctionUnavailable}
+              isWaitingBuzz={isWaitingBuzz}
+              isAuctionFlow={isAuctionFlow}
+              isAnswering={isAnswering}
+              catStakeOptions={catStakeOptions}
+              specialLabel={specialLabel}
+              auctionTurnPlayerName={auctionTurnPlayerName}
+              auctionCurrentBid={auctionCurrentBid}
+              auctionMinimumBid={auctionMinimumBid}
+              auctionTurnPlayerMaxBid={auctionTurnPlayerMaxBid}
+              auctionResponderId={auctionResponderId}
+              auctionResponderName={auctionResponderName}
+              onSelectCatTarget={onSelectCatTarget}
+              onSelectCatStake={onSelectCatStake}
+              onAuctionPlaceBid={onAuctionPlaceBid}
+              onAuctionPass={onAuctionPass}
+            />
           </div>
         </div>
 
