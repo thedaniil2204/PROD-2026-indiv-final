@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback } from "react";
-import { closeQuestionState, moveToResolvedState } from "@/features/round/model/roundStateMachine";
+import { moveToResolvedState } from "@/features/round/model/roundStateMachine";
+import {
+  createClosePatch,
+  createResetSpecialPatch,
+} from "@/features/round/model/machines/roundCoreMachine";
 import { getCellKey } from "@/lib/game/generateRoundLayout";
 import type { RoundQuestion } from "@/types/game";
 import type { UseRoundInteractionHandlersParams } from "@/features/round/model/roundInteraction.types";
@@ -20,15 +24,16 @@ export default function useRoundInteractionCommon(
   const closeDelayRef = params.closeDelayRef;
 
   const resetSpecialState = useCallback(() => {
-    params.setSpecialLabel(null);
-    params.setSpecialQuestion(null);
-    params.setSpecialAnswer(null);
-    params.setCatTargetPlayerId(null);
-    params.setCatStake(null);
-    params.setAuctionCurrentBid(null);
-    params.setAuctionResponderId(null);
-    params.setAuctionTurnPlayerId(null);
-    params.setAuctionPassedPlayerIds([]);
+    const specialState = createResetSpecialPatch();
+    params.setSpecialLabel(specialState.specialLabel);
+    params.setSpecialQuestion(specialState.specialQuestion);
+    params.setSpecialAnswer(specialState.specialAnswer);
+    params.setCatTargetPlayerId(specialState.catTargetPlayerId);
+    params.setCatStake(specialState.catStake);
+    params.setAuctionCurrentBid(specialState.auctionCurrentBid);
+    params.setAuctionResponderId(specialState.auctionResponderId);
+    params.setAuctionTurnPlayerId(specialState.auctionTurnPlayerId);
+    params.setAuctionPassedPlayerIds(specialState.auctionPassedPlayerIds);
   }, [params]);
 
   const getNextAuctionTurn = useCallback(
@@ -59,7 +64,7 @@ export default function useRoundInteractionCommon(
       resetSpecialState();
       params.setCurrentQuestion(null);
 
-      const closedState = closeQuestionState(nextChooserPlayerId);
+      const closedState = createClosePatch(nextChooserPlayerId);
       params.setQuestionPhase(closedState.questionPhase);
       params.setActiveResponderId(closedState.activeResponderId);
       params.setFailedResponderIds(closedState.failedResponderIds);
@@ -91,7 +96,7 @@ export default function useRoundInteractionCommon(
       closeDelayRef.current = null;
     }
     params.setCurrentQuestion(null);
-    const closedState = closeQuestionState(params.chooserPlayerId);
+    const closedState = createClosePatch(params.chooserPlayerId);
     params.setQuestionPhase(closedState.questionPhase);
     params.setActiveResponderId(closedState.activeResponderId);
     params.setFailedResponderIds(closedState.failedResponderIds);

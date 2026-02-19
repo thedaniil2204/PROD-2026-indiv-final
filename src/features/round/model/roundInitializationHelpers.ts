@@ -1,6 +1,5 @@
 "use client";
 
-import { round1Data } from "@/lib/game/data/round1";
 import { generateRoundLayout } from "@/lib/game/generateRoundLayout";
 import { QUESTION_TIME_SECONDS, type QuestionRuntimeState } from "@/features/round/model/roundStateMachine";
 import {
@@ -37,7 +36,10 @@ export function resolveInitialSpecialTopics(
     };
   }
 
-  const randomizedRound = generateRoundLayout(round1Data, { catInBagCount: 2, auctionCount: 2 });
+  const randomizedRound = generateRoundLayout(
+    { roundId: "1", topics: baseTopics },
+    { catInBagCount: 2, auctionCount: 2 }
+  );
   const randomizedIds = collectSpecialQuestionIds(randomizedRound.topics);
   const catInBagQuestionIds = [...randomizedIds.catInBagQuestionIds];
   const auctionQuestionIds = [...randomizedIds.auctionQuestionIds];

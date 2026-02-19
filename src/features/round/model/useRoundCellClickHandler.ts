@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { round1AuctionData, round1CatInBagData } from "@/lib/game/data/round1";
 import { findQuestionByCell, getCellKey } from "@/lib/game/generateRoundLayout";
-import { openQuestionState } from "@/features/round/model/roundStateMachine";
+import { createOpenRegularPatch } from "@/features/round/model/machines/roundCoreMachine";
 import { pickRandomCatItem, pickRandomSpecialItem } from "@/features/round/model/roundModelHelpers";
 import type { UseRoundInteractionHandlersParams } from "@/features/round/model/roundInteraction.types";
 
@@ -30,12 +30,14 @@ export default function useRoundCellClickHandler({
       if (!question) return;
 
       const activeChooserPlayerId = params.chooserPlayerId ?? params.defaultChooserPlayerId;
+      const catInBagPool = params.catInBagPool ?? round1CatInBagData;
+      const auctionPool = params.auctionPool ?? round1AuctionData;
       params.setCurrentQuestion(question);
       resetSpecialState();
 
       if (question.type === "cat_in_bag") {
         const catItem = pickRandomCatItem(
-          round1CatInBagData,
+          catInBagPool,
           params.roundTopics.map((topic) => topic.label)
         );
         params.setSpecialLabel(catItem?.label ?? "Кот в мешке");
@@ -47,7 +49,7 @@ export default function useRoundCellClickHandler({
         params.setRemainingSeconds(null);
         params.setChooserPlayerId(activeChooserPlayerId);
       } else if (question.type === "auction") {
-        const auctionItem = pickRandomSpecialItem(round1AuctionData);
+        const auctionItem = pickRandomSpecialItem(auctionPool);
         params.setSpecialLabel(auctionItem?.label ?? "Аукцион");
         params.setSpecialQuestion(auctionItem?.question ?? question.question);
         params.setSpecialAnswer(auctionItem?.answer ?? question.answer);
@@ -66,7 +68,7 @@ export default function useRoundCellClickHandler({
         params.setRemainingSeconds(null);
         params.setChooserPlayerId(activeChooserPlayerId);
       } else {
-        const openedState = openQuestionState(activeChooserPlayerId);
+        const openedState = createOpenRegularPatch(activeChooserPlayerId);
         params.setQuestionPhase(openedState.questionPhase);
         params.setActiveResponderId(openedState.activeResponderId);
         params.setFailedResponderIds(openedState.failedResponderIds);

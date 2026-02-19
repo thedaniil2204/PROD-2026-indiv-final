@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/ui/Navbar";
 import RoundBoardView from "@/components/round/RoundBoardView";
 import RoundQuestionView from "@/components/round/RoundQuestionView";
+import RoundCompletionView from "@/components/round/RoundCompletionView";
 import { toQuestionPlayers } from "../../../features/round/model/roundSelectors";
 import useRoundPageModel from "../../../features/round/model/useRoundPageModel";
 
@@ -12,6 +14,7 @@ type RoundPageClientProps = {
 };
 
 export default function RoundPageClient({ roundId }: RoundPageClientProps) {
+  const router = useRouter();
   const {
     round,
     isRoundValid,
@@ -42,6 +45,8 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
     handleAuctionPlaceBid,
     handleAuctionPass,
   } = useRoundPageModel(roundId);
+  const totalQuestions = round.topics.reduce((sum, topic) => sum + topic.questions.length, 0);
+  const isRoundComplete = answeredCellKeys.length >= totalQuestions;
 
   if (!isRoundValid) {
     return <div>Ошибка: данные раунда невалидны</div>;
@@ -70,13 +75,21 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
         }}
       >
         {view === "board" && (
-          <RoundBoardView
-            topics={round.topics}
-            answeredCellKeys={answeredCellKeys}
-            onCellClick={handleCellClick}
-            chooserPlayerId={chooserPlayerId}
-            players={players}
-          />
+          isRoundComplete ? (
+            <RoundCompletionView
+              roundId={roundId}
+              players={players}
+              onContinue={() => router.push(roundId === "1" ? "/round/2" : "/final")}
+            />
+          ) : (
+            <RoundBoardView
+              topics={round.topics}
+              answeredCellKeys={answeredCellKeys}
+              onCellClick={handleCellClick}
+              chooserPlayerId={chooserPlayerId}
+              players={players}
+            />
+          )
         )}
         {view === "question" && (
           <RoundQuestionView

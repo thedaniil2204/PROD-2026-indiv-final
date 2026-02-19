@@ -1,7 +1,7 @@
 import RoundPageClient from "./RoundPageClient";
 
 export function generateStaticParams() {
-  return [{ roundId: "1" }];
+  return [{ roundId: "1" }, { roundId: "2" }];
 }
 
 type RoundPageProps = {

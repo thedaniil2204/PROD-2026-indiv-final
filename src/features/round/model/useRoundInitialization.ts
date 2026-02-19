@@ -29,6 +29,12 @@ type UseRoundInitializationParams = {
   setSpecialState: SetState<SpecialRoundState>;
 };
 
+function getInitialChooserPlayerId(roundId: string, players: RoundPlayer[]): string | null {
+  if (players.length === 0) return null;
+  if (roundId !== "2") return players[0]?.id ?? null;
+  return players.reduce((lowest, player) => (player.score < lowest.score ? player : lowest), players[0]).id;
+}
+
 export default function useRoundInitialization(params: UseRoundInitializationParams): void {
   const {
     roundId,
@@ -61,7 +67,10 @@ export default function useRoundInitialization(params: UseRoundInitializationPar
       }));
 
       if (!restoredState) {
-        setRuntimeState((prev) => ({ ...prev, chooserPlayerId: nextPlayers[0]?.id ?? null }));
+        setRuntimeState((prev) => ({
+          ...prev,
+          chooserPlayerId: getInitialChooserPlayerId(roundId, nextPlayers),
+        }));
         setIsHydrated(true);
         return;
       }

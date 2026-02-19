@@ -2,13 +2,16 @@
 
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import type { QuestionRuntimeState } from "@/features/round/model/roundStateMachine";
-import type { QuestionPhase, RoundQuestion, RoundTopic } from "@/types/game";
+import type { QuestionPhase, RoundQuestion, RoundTopic, SpecialQuestionBankItem } from "@/types/game";
 import type { RoundPlayer } from "@/features/round/model/types";
 
 export type SetState<T> = Dispatch<SetStateAction<T>>;
 
 export type UseRoundInteractionHandlersParams = {
   roundTopics: RoundTopic[];
+  roundId: string;
+  catInBagPool: SpecialQuestionBankItem[] | null;
+  auctionPool: SpecialQuestionBankItem[] | null;
   answeredCellKeys: string[];
   chooserPlayerId: string | null;
   defaultChooserPlayerId: string | null;
