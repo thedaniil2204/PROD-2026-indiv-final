@@ -1,16 +1,24 @@
 "use client";
 
-import { useMemo } from "react";
 import Navbar from "@/components/ui/Navbar";
-import { loadPlayers } from "@/lib/storage/gameStorage";
+import FinalAnswerReadyView from "@/components/final/FinalAnswerReadyView";
+import FinalQuestionView from "@/components/final/FinalQuestionView";
+import FinalResultView from "@/components/final/FinalResultView";
+import FinalRevealView from "@/components/final/FinalRevealView";
+import FinalStakeIntroView from "@/components/final/FinalStakeIntroView";
+import FinalStakeTurnView from "@/components/final/FinalStakeTurnView";
+import useFinalPageModel from "@/features/final/model/useFinalPageModel";
 
 export default function FinalPage() {
-  const players = useMemo(() => loadPlayers() ?? [], []);
-  const finalists = players.filter((player) => player.score > 0);
+  const model = useFinalPageModel();
+
+  if (!model.isHydrated) {
+    return <div className="min-h-screen" style={{ backgroundColor: "var(--color-background-light)" }} />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col items-center" style={{ backgroundColor: "var(--color-background-light)" }}>
-      <Navbar title="ФИНАЛ" leftLabel="Твоя игра" showRightIcons />
+      <Navbar title="Финал" leftLabel="Твоя игра" showRightIcons />
       <main
         className="w-full rounded-xl border-2 border-(--color-border)"
         style={{
@@ -26,20 +34,41 @@ export default function FinalPage() {
         <h1 className="text-center text-white mb-4" style={{ fontSize: "var(--font-size-h4)" }}>
           Финальный раунд
         </h1>
-        {finalists.length === 0 ? (
+        {!model.hasFinalists ? (
           <p className="text-center text-white/85">Нет игроков с положительным счетом. Игра завершена.</p>
+        ) : model.phase === "stake_intro" ? (
+          <FinalStakeIntroView
+            topic={model.questionTopic}
+            participants={model.participants}
+            onStart={model.startStakeStage}
+          />
+        ) : model.phase === "stake_turn" ? (
+          <FinalStakeTurnView
+            player={model.currentStakePlayer}
+            stakeInput={model.stakeInput}
+            onStakeInputChange={model.setStakeInput}
+            onConfirm={model.confirmStake}
+          />
+        ) : model.phase === "answer_ready" ? (
+          <FinalAnswerReadyView player={model.currentAnswerPlayer} onReady={model.startAnswerTurn} />
+        ) : model.phase === "answering" ? (
+          <FinalQuestionView
+            player={model.currentAnswerPlayer}
+            topic={model.questionTopic}
+            questionText={model.questionText}
+            remainingSeconds={model.remainingSeconds}
+            answerInput={model.answerInput}
+            onAnswerInputChange={model.setAnswerInput}
+            onSubmit={model.submitCurrentAnswer}
+          />
+        ) : model.phase === "reveal" ? (
+          <FinalRevealView
+            participants={model.participants}
+            correctAnswer={model.correctAnswer}
+            onContinue={model.openResult}
+          />
         ) : (
-          <div className="max-w-xl mx-auto">
-            <p className="text-white/90 mb-3">Участники финала:</p>
-            <ul className="flex flex-col gap-2">
-              {finalists.map((player) => (
-                <li key={player.id} className="rounded-lg border border-(--color-border) px-4 py-2 text-white/90">
-                  {player.name}: {player.score}
-                </li>
-              ))}
-            </ul>
-            <p className="text-white/70 mt-4">Следующий шаг: реализовать ставки и ответы по очереди для каждого финалиста.</p>
-          </div>
+          <FinalResultView winner={model.winner} allPlayers={model.allPlayers} onRestart={model.restartGame} />
         )}
       </main>
     </div>

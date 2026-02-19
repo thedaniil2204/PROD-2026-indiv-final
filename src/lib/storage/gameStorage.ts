@@ -12,6 +12,7 @@ export type StoredRoundPlayer = {
 
 const STORAGE_PREFIX = "tvgame:v1";
 const PLAYERS_KEY = `${STORAGE_PREFIX}:players`;
+const FINAL_KEY = `${STORAGE_PREFIX}:final`;
 const roundStateKey = (roundId: string) => `${STORAGE_PREFIX}:round:${roundId}`;
 
 function canUseStorage(): boolean {
@@ -117,6 +118,7 @@ export function clearGameState(): void {
   if (!canUseStorage()) return;
 
   window.localStorage.removeItem(PLAYERS_KEY);
+  window.localStorage.removeItem(FINAL_KEY);
   const prefix = `${STORAGE_PREFIX}:round:`;
   const keysToRemove: string[] = [];
 
