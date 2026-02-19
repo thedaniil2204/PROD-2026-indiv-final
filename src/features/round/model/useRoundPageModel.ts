@@ -288,10 +288,11 @@ export default function useRoundPageModel(roundId: string) {
         const initialPassed = players
           .filter((player) => player.score < initialBid)
           .map((player) => player.id);
+        const nextTurnPlayerId = getNextAuctionTurn(activeChooserPlayerId, initialPassed);
         setAuctionCurrentBid(initialBid);
         setAuctionPassedPlayerIds(initialPassed);
         setAuctionResponderId(null);
-        setAuctionTurnPlayerId(getNextAuctionTurn(activeChooserPlayerId, initialPassed));
+        setAuctionTurnPlayerId(nextTurnPlayerId);
         setQuestionPhase("auction_bidding");
         setActiveResponderId(null);
         setFailedResponderIds([]);
@@ -570,6 +571,26 @@ export default function useRoundPageModel(roundId: string) {
     if (!isHydrated) return;
     savePlayers(players);
   }, [isHydrated, players]);
+
+  useEffect(() => {
+    if (view !== "question") return;
+    if (!currentQuestion || currentQuestion.type !== "auction") return;
+    if (questionPhase !== "auction_bidding") return;
+    if (auctionTurnPlayerId !== null || auctionResponderId !== null) return;
+    const timeoutId = window.setTimeout(() => {
+      closeCurrentQuestion(currentQuestion, chooserPlayerId ?? defaultChooserPlayerId);
+    }, 3500);
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    view,
+    currentQuestion,
+    questionPhase,
+    auctionTurnPlayerId,
+    auctionResponderId,
+    closeCurrentQuestion,
+    chooserPlayerId,
+    defaultChooserPlayerId,
+  ]);
 
   useEffect(() => {
     if (view !== "question") return;

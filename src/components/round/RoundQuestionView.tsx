@@ -91,6 +91,7 @@ export default function RoundQuestionView({
   const isCatTargetSelection = isCatFlow && !catTargetPlayerId;
   const isCatStakeSelection = isCatFlow && !!catTargetPlayerId && !catStake;
   const isAuctionBidding = isAuctionFlow && !isAnswering && !!auctionTurnPlayerId;
+  const isAuctionUnavailable = isAuctionFlow && !isAnswering && !auctionTurnPlayerId && !auctionResponderId;
   const auctionTurnPlayerName =
     players.find((player) => player.id === auctionTurnPlayerId)?.name ?? "—";
   const auctionResponderName =
@@ -182,7 +183,13 @@ export default function RoundQuestionView({
               </div>
             )}
 
-            <div className="w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light) text-white/90 h-[190px] flex items-center justify-center text-center">
+            <div
+              className={[
+                "w-[350px] max-w-full rounded-2xl px-4 py-3 bg-(--color-background-light)",
+                "text-white/90 h-[190px] flex items-center justify-center text-center",
+                isAuctionUnavailable ? "border-2 border-[#ff1f1f]" : "",
+              ].join(" ")}
+            >
               {isCatTargetSelection ? (
                 <div className="w-full flex flex-col gap-2">
                   <p style={{ fontSize: "var(--font-size-h7)" }}>Кому передать Кота в мешке?</p>
@@ -264,6 +271,8 @@ export default function RoundQuestionView({
                 <p style={{ fontSize: "var(--font-size-h6)" }}>
                   {isWaitingBuzz
                     ? "Для ответа нажмите свою клавишу"
+                    : isAuctionUnavailable
+                      ? "Аукцион недоступен: ни у кого нет минимальной ставки. Вопрос закрывается."
                     : isAuctionFlow && auctionResponderId
                       ? `Отвечает победитель аукциона: ${auctionResponderName}`
                       : "Введите ответ в поле ниже и нажмите Проверить"}
