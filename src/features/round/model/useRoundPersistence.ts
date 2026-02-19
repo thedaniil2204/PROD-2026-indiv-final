@@ -23,6 +23,8 @@ type UseRoundPersistenceParams = {
     auctionResponderId: string | null;
     auctionTurnPlayerId: string | null;
     auctionPassedPlayerIds: string[];
+    catInBagQuestionIds: number[];
+    auctionQuestionIds: number[];
   };
 };
 
@@ -56,6 +58,8 @@ export default function useRoundPersistence({
       auctionResponderId: specialState.auctionResponderId,
       auctionTurnPlayerId: specialState.auctionTurnPlayerId,
       auctionPassedPlayerIds: specialState.auctionPassedPlayerIds,
+      catInBagQuestionIds: specialState.catInBagQuestionIds,
+      auctionQuestionIds: specialState.auctionQuestionIds,
     });
   }, [isHydrated, roundId, view, currentQuestionId, answeredCellKeys, runtimeState, specialState]);
 }

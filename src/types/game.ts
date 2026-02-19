@@ -64,6 +64,8 @@ export type RoundState = {
     auctionResponderId: string | null
     auctionTurnPlayerId: string | null
     auctionPassedPlayerIds: string[]
+    catInBagQuestionIds: number[]
+    auctionQuestionIds: number[]
 };
 
 export type QuestionType = "regular" | "cat_in_bag" | "auction"

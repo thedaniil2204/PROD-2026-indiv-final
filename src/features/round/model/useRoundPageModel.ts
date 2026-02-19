@@ -25,7 +25,7 @@ import {
 import type { View } from "@/features/round/model/types";
 import { INITIAL_PLAYERS } from "@/features/round/model/types";
 import useRoundPersistence from "@/features/round/model/useRoundPersistence";
-import type { QuestionPhase, RoundQuestion, SpecialQuestionBankItem } from "@/types/game";
+import type { QuestionPhase, RoundQuestion, RoundTopic, SpecialQuestionBankItem } from "@/types/game";
 import type { RoundPlayer } from "./types";
 
 function matchesPlayerKey(playerKey: string | undefined, event: KeyboardEvent): boolean {
@@ -40,9 +40,51 @@ function pickRandomSpecialItem(pool: SpecialQuestionBankItem[]): SpecialQuestion
   return pool[index];
 }
 
+function pickRandomCatItem(
+  pool: SpecialQuestionBankItem[],
+  roundTopicLabels: string[]
+): SpecialQuestionBankItem | null {
+  const forbidden = new Set(roundTopicLabels.map((label) => label.trim().toLowerCase()));
+  const filtered = pool.filter((item) => !forbidden.has(item.label.trim().toLowerCase()));
+  return pickRandomSpecialItem(filtered.length > 0 ? filtered : pool);
+}
+
+function applySpecialQuestionTypes(
+  topics: RoundTopic[],
+  catInBagQuestionIds: number[],
+  auctionQuestionIds: number[]
+): RoundTopic[] {
+  const catSet = new Set(catInBagQuestionIds);
+  const auctionSet = new Set(auctionQuestionIds);
+  return topics.map((topic) => ({
+    ...topic,
+    questions: topic.questions.map((question) => ({
+      ...question,
+      type: catSet.has(question.id) ? "cat_in_bag" : auctionSet.has(question.id) ? "auction" : "regular",
+    })),
+  }));
+}
+
+function collectSpecialQuestionIds(topics: RoundTopic[]): { catInBagQuestionIds: number[]; auctionQuestionIds: number[] } {
+  const catInBagQuestionIds: number[] = [];
+  const auctionQuestionIds: number[] = [];
+  topics.forEach((topic) => {
+    topic.questions.forEach((question) => {
+      if (question.type === "cat_in_bag") {
+        catInBagQuestionIds.push(question.id);
+      } else if (question.type === "auction") {
+        auctionQuestionIds.push(question.id);
+      }
+    });
+  });
+  return { catInBagQuestionIds, auctionQuestionIds };
+}
+
 export default function useRoundPageModel(roundId: string) {
   const closeDelayRef = useRef<number | null>(null);
-  const round = useMemo(() => generateRoundLayout(round1Data), []);
+  const baseRound = useMemo(() => generateRoundLayout(round1Data), []);
+  const [topics, setTopics] = useState<RoundTopic[]>(baseRound.topics);
+  const round = useMemo(() => ({ ...baseRound, topics }), [baseRound, topics]);
   const isRoundValid = useMemo(() => isRoundDataValid(round), [round]);
   const [isHydrated, setIsHydrated] = useState(false);
   const [view, setView] = useState<View>("board");
@@ -63,6 +105,8 @@ export default function useRoundPageModel(roundId: string) {
   const [auctionResponderId, setAuctionResponderId] = useState<string | null>(null);
   const [auctionTurnPlayerId, setAuctionTurnPlayerId] = useState<string | null>(null);
   const [auctionPassedPlayerIds, setAuctionPassedPlayerIds] = useState<string[]>([]);
+  const [catInBagQuestionIds, setCatInBagQuestionIds] = useState<number[]>([]);
+  const [auctionQuestionIds, setAuctionQuestionIds] = useState<number[]>([]);
   const [players, setPlayers] = useState<RoundPlayer[]>(INITIAL_PLAYERS);
   const defaultChooserPlayerId = players[0]?.id ?? INITIAL_PLAYERS[0]?.id ?? null;
 
@@ -88,6 +132,8 @@ export default function useRoundPageModel(roundId: string) {
       auctionResponderId,
       auctionTurnPlayerId,
       auctionPassedPlayerIds,
+      catInBagQuestionIds,
+      auctionQuestionIds,
     }),
     [
       specialLabel,
@@ -99,6 +145,8 @@ export default function useRoundPageModel(roundId: string) {
       auctionResponderId,
       auctionTurnPlayerId,
       auctionPassedPlayerIds,
+      catInBagQuestionIds,
+      auctionQuestionIds,
     ]
   );
 
@@ -110,13 +158,49 @@ export default function useRoundPageModel(roundId: string) {
       setPlayers(nextPlayers);
 
       const restoredState = loadRoundState(roundId);
+      const hasStoredSpecialIds =
+        Boolean(restoredState?.catInBagQuestionIds?.length) || Boolean(restoredState?.auctionQuestionIds?.length);
+      let activeTopics = baseRound.topics;
+      if (hasStoredSpecialIds && restoredState) {
+        const restoredTopics = applySpecialQuestionTypes(
+          baseRound.topics,
+          restoredState.catInBagQuestionIds,
+          restoredState.auctionQuestionIds
+        );
+        setTopics(restoredTopics);
+        activeTopics = restoredTopics;
+        setCatInBagQuestionIds(restoredState.catInBagQuestionIds);
+        setAuctionQuestionIds(restoredState.auctionQuestionIds);
+      } else {
+        const randomizedRound = generateRoundLayout(round1Data, { catInBagCount: 2, auctionCount: 2 });
+        const randomizedIds = collectSpecialQuestionIds(randomizedRound.topics);
+        const nextCatIds = [...randomizedIds.catInBagQuestionIds];
+        const nextAuctionIds = [...randomizedIds.auctionQuestionIds];
+        if (restoredState?.currentQuestionId !== null) {
+          if (restoredState?.questionPhase.startsWith("cat_")) {
+            if (!nextCatIds.includes(restoredState.currentQuestionId)) {
+              nextCatIds.push(restoredState.currentQuestionId);
+            }
+          } else if (restoredState?.questionPhase.startsWith("auction_")) {
+            if (!nextAuctionIds.includes(restoredState.currentQuestionId)) {
+              nextAuctionIds.push(restoredState.currentQuestionId);
+            }
+          }
+        }
+        const nextTopics = applySpecialQuestionTypes(baseRound.topics, nextCatIds, nextAuctionIds);
+        setTopics(nextTopics);
+        activeTopics = nextTopics;
+        setCatInBagQuestionIds(nextCatIds);
+        setAuctionQuestionIds(nextAuctionIds);
+      }
+
       if (!restoredState) {
         setChooserPlayerId(nextPlayers[0]?.id ?? null);
         setIsHydrated(true);
         return;
       }
 
-      const restoredQuestion = findQuestionById(round.topics, restoredState.currentQuestionId);
+      const restoredQuestion = findQuestionById(activeTopics, restoredState.currentQuestionId);
       setView(restoredState.view === "question" && restoredQuestion ? "question" : "board");
       setCurrentQuestion(restoredQuestion);
       setAnsweredCellKeys(restoredState.answeredCellKeys);
@@ -141,7 +225,7 @@ export default function useRoundPageModel(roundId: string) {
     }, 0);
 
     return () => window.clearTimeout(restoreTimer);
-  }, [roundId, round.topics]);
+  }, [roundId, baseRound.topics]);
 
   const resetSpecialState = useCallback(() => {
     setSpecialLabel(null);
@@ -183,7 +267,10 @@ export default function useRoundPageModel(roundId: string) {
       resetSpecialState();
 
       if (question.type === "cat_in_bag") {
-        const catItem = pickRandomSpecialItem(round1CatInBagData);
+        const catItem = pickRandomCatItem(
+          round1CatInBagData,
+          round.topics.map((topic) => topic.label)
+        );
         setSpecialLabel(catItem?.label ?? "Кот в мешке");
         setSpecialQuestion(catItem?.question ?? question.question);
         setSpecialAnswer(catItem?.answer ?? question.answer);
@@ -351,6 +438,16 @@ export default function useRoundPageModel(roundId: string) {
     if (auctionResponderId && remainingActiveIds.length <= 1 && remainingActiveIds.includes(auctionResponderId)) {
       setQuestionPhase("auction_answering");
       setActiveResponderId(auctionResponderId);
+      setAuctionTurnPlayerId(null);
+      return;
+    }
+
+    if (!auctionResponderId && remainingActiveIds.length === 1) {
+      const winnerId = remainingActiveIds[0];
+      setAuctionResponderId(winnerId);
+      setAuctionCurrentBid(currentQuestion.points);
+      setQuestionPhase("auction_answering");
+      setActiveResponderId(winnerId);
       setAuctionTurnPlayerId(null);
       return;
     }

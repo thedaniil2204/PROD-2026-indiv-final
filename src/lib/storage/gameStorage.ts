@@ -59,6 +59,12 @@ function toStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
+function toNumberArray(value: unknown): number[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is number => typeof item === "number" && Number.isFinite(item))
+    : [];
+}
+
 export function savePlayers(players: StoredRoundPlayer[]): void {
   if (!canUseStorage()) return;
   window.localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
@@ -102,6 +108,8 @@ export function loadRoundState(roundId: string): RoundState | null {
     auctionResponderId: toNullableString(parsed.auctionResponderId),
     auctionTurnPlayerId: toNullableString(parsed.auctionTurnPlayerId),
     auctionPassedPlayerIds: toStringArray(parsed.auctionPassedPlayerIds),
+    catInBagQuestionIds: toNumberArray(parsed.catInBagQuestionIds),
+    auctionQuestionIds: toNumberArray(parsed.auctionQuestionIds),
   };
 }
 

@@ -7,8 +7,6 @@ import type {
 } from "@/types/game";
 
 const ROUND1_POINTS = [100, 200, 300, 400, 500] as const;
-const ROUND1_CAT_IN_BAG_IDS = new Set<number>([13, 45]);
-const ROUND1_AUCTION_IDS = new Set<number>([24, 52]);
 
 type TopicSeed = {
   id: number;
@@ -119,20 +117,6 @@ export const round1Data: RoundData = {
 };
 
 export { ROUND1_POINTS };
-
-function getRound1QuestionType(questionId: number): QuestionType {
-  if (ROUND1_CAT_IN_BAG_IDS.has(questionId)) return "cat_in_bag";
-  if (ROUND1_AUCTION_IDS.has(questionId)) return "auction";
-  return "regular";
-}
-
-round1Data.topics = round1Data.topics.map((topic) => ({
-  ...topic,
-  questions: topic.questions.map((question) => ({
-    ...question,
-    type: getRound1QuestionType(question.id),
-  })),
-}));
 
 export const round1CatInBagData: SpecialQuestionBankItem[] = [
   {
