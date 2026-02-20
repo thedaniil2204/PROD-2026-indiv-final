@@ -31,9 +31,6 @@ export default function FinalPage() {
           borderStyle: "solid",
         }}
       >
-        <h1 className="text-center text-white mb-4" style={{ fontSize: "var(--font-size-h4)" }}>
-          Финальный раунд
-        </h1>
         {!model.hasFinalists ? (
           <p className="text-center text-white/85">Нет игроков с положительным счетом. Игра завершена.</p>
         ) : model.phase === "stake_intro" ? (

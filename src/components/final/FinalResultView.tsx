@@ -12,29 +12,33 @@ export default function FinalResultView({ winner, allPlayers, onRestart }: Final
   const sorted = [...allPlayers].sort((a, b) => b.score - a.score);
   const others = winner ? sorted.filter((p) => p.id !== winner.id) : sorted;
   return (
-    <section className="w-full max-w-6xl mx-auto px-2 py-2">
-      <div className="flex flex-col md:flex-row gap-4 md:justify-between md:items-start">
-        <div className="flex justify-start">
-          {winner ? (
+    <section className="w-full max-w-6xl mx-auto px-2 py-2 flex flex-col items-center">
+      <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-center justify-center">
+        {winner ? (
+          <div className="flex flex-col items-center gap-3 w-full max-w-[380px]">
+            <p className="w-full rounded-xl bg-(--color-background-light) border border-(--color-border) px-5 py-2.5 text-center text-white/95 font-medium">
+              Победитель
+            </p>
             <FinalPlayerTile
               name={winner.name}
               score={winner.finalScore}
               appearance={winner.appearance}
-              avatarSize={128}
-              maxWidth={320}
+              avatarSize={300}
+              maxWidth={380}
             />
-          ) : (
-            <p className="rounded-xl bg-(--color-background-light) px-4 py-3 text-white/80">Победитель не определен</p>
-          )}
-        </div>
-        <div className="rounded-xl bg-(--color-background-light) p-4 flex flex-col gap-3 w-full max-w-[260px] md:ml-auto">
+          </div>
+        ) : (
+          <p className="rounded-xl bg-(--color-background-light) px-4 py-3 text-white/80">Победитель не определен</p>
+        )}
+        <div className="rounded-xl bg-(--color-background-light) border-2 border-(--color-border) p-6 flex flex-col gap-6 w-full min-w-[400px] max-w-[520px]">
           {others.map((player) => (
             <FinalPlayerTile
               key={player.id}
               name={player.name}
               score={player.score}
               appearance={player.appearance}
-              avatarSize={56}
+              avatarSize={100}
+              maxWidth={280}
             />
           ))}
         </div>
