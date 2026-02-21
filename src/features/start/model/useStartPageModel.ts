@@ -1,8 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clearGameState, savePlayers } from "@/lib/storage/gameStorage";
+import {
+  clearStartDraftPlayers,
+  loadStartDraftPlayers,
+  saveStartDraftPlayers,
+} from "@/lib/storage/startDraftStorage";
 import type { CharacterAppearance } from "@/types/character";
 import {
   buildPreparedPlayers,
@@ -24,7 +29,16 @@ export default function useStartPageModel() {
   const router = useRouter();
   const [screen, setScreen] = useState<Screen>("start");
   const [editingPlayerIndex, setEditingPlayerIndex] = useState<number | null>(null);
-  const [players, setPlayers] = useState<StartPlayer[]>(() => [...INITIAL_PLAYERS]);
+  const [players, setPlayers] = useState<StartPlayer[]>(() => {
+    const savedPlayers = loadStartDraftPlayers();
+    if (!savedPlayers) return [...INITIAL_PLAYERS];
+    if (savedPlayers.length < MIN_PLAYERS || savedPlayers.length > MAX_PLAYERS) return [...INITIAL_PLAYERS];
+    return savedPlayers;
+  });
+
+  useEffect(() => {
+    saveStartDraftPlayers(players);
+  }, [players]);
 
   const updatePlayer = useCallback((index: number, patch: Partial<StartPlayer>) => {
     setPlayers((prev) => {
@@ -64,6 +78,7 @@ export default function useStartPageModel() {
 
   const handleStart = useCallback(() => {
     const preparedPlayers = buildPreparedPlayers(players);
+    clearStartDraftPlayers();
     clearGameState();
     savePlayers(preparedPlayers);
     router.push("/round/1");
@@ -111,4 +126,3 @@ export default function useStartPageModel() {
     handleRemovePlayer,
   };
 }
-
