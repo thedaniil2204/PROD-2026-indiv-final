@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { clearGameState, savePlayers } from "@/lib/storage/gameStorage";
+import { clearGameState, loadPlayers, loadRoundState, savePlayers } from "@/lib/storage/gameStorage";
+import { loadFinalState } from "@/lib/storage/finalStorage";
 import {
   clearStartDraftPlayers,
   loadStartDraftPlayers,
@@ -29,17 +30,42 @@ export default function useStartPageModel() {
   const router = useRouter();
   const [screen, setScreen] = useState<Screen>("start");
   const [editingPlayerIndex, setEditingPlayerIndex] = useState<number | null>(null);
-  const [players, setPlayers] = useState<StartPlayer[]>(() => {
-    const savedPlayers = loadStartDraftPlayers();
-    if (!savedPlayers) return [...INITIAL_PLAYERS];
-    if (savedPlayers.length < MIN_PLAYERS || savedPlayers.length > MAX_PLAYERS) return [...INITIAL_PLAYERS];
-    return savedPlayers;
-  });
+  const [players, setPlayers] = useState<StartPlayer[]>(() => [...INITIAL_PLAYERS]);
+  const [hasLoadedDraft, setHasLoadedDraft] = useState(false);
 
   useEffect(() => {
-    saveStartDraftPlayers(players);
-  }, [players]);
+    const savedPlayers = loadStartDraftPlayers();
+    if (savedPlayers && savedPlayers.length >= MIN_PLAYERS && savedPlayers.length <= MAX_PLAYERS) {
+      setPlayers((prev) => {
+        const hasUserInput = prev.some((player) => Boolean(player.name.trim()) || Boolean(player.key));
+        return hasUserInput ? prev : savedPlayers;
+      });
+    }
+    setHasLoadedDraft(true);
+  }, []);
 
+  useEffect(() => {
+    if (!hasLoadedDraft) return;
+    saveStartDraftPlayers(players);
+  }, [players, hasLoadedDraft]);
+  useEffect(() => {
+    const storedPlayers = loadPlayers();
+    if (!storedPlayers || storedPlayers.length === 0) return;
+    const finalState = loadFinalState();
+    if (finalState) {
+      router.replace("/final/");
+      return;
+    }
+    const round2State = loadRoundState("2");
+    if (round2State) {
+      router.replace("/round/2/");
+      return;
+    }
+    const round1State = loadRoundState("1");
+    if (round1State) {
+      router.replace("/round/1/");
+    }
+  }, [router]);
   const updatePlayer = useCallback((index: number, patch: Partial<StartPlayer>) => {
     setPlayers((prev) => {
       const next = [...prev];
@@ -81,7 +107,7 @@ export default function useStartPageModel() {
     clearStartDraftPlayers();
     clearGameState();
     savePlayers(preparedPlayers);
-    router.push("/round/1");
+    router.push("/round/1/");
   }, [router, players]);
 
   const handleAddPlayer = useCallback(() => {
@@ -96,7 +122,6 @@ export default function useStartPageModel() {
       if (prev.length <= MIN_PLAYERS) return prev;
       return prev.filter((_, i) => i !== index);
     });
-
     setEditingPlayerIndex((prev) => {
       if (prev === null) return null;
       if (prev === index) return null;

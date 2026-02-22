@@ -79,7 +79,7 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
             <RoundCompletionView
               roundId={roundId}
               players={players}
-              onContinue={() => router.push(roundId === "1" ? "/round/2" : "/final")}
+              onContinue={() => router.push(roundId === "1" ? "/round/2/" : "/final/")}
             />
           ) : (
             <RoundBoardView
