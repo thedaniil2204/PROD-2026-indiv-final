@@ -121,5 +121,21 @@ export default function useFinalPageModel() {
       clearGameState();
       router.push("/");
     },
+    devSetPhase: (phase: FinalPhase) => setState((prev) => ({ ...prev, phase })),
+    devSetParticipantScore: (playerId: string, score: number) => {
+      if (!Number.isFinite(score)) return;
+      const normalized = Math.trunc(score);
+      setState((prev) => {
+        const participants = prev.participants.map((participant) =>
+          participant.id === playerId
+            ? { ...participant, score: normalized, finalScore: normalized }
+            : participant
+        );
+        const allPlayers = prev.allPlayers.map((player) =>
+          player.id === playerId ? { ...player, score: normalized } : player
+        );
+        return { ...prev, participants, allPlayers };
+      });
+    },
   };
 }

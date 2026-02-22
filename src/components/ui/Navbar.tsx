@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import { useDevMode } from "@/features/dev/model/DevModeProvider";
 
 type NavbarProps = {
   title: string;
@@ -10,6 +11,8 @@ type NavbarProps = {
 };
 
 export default function Navbar({ title, leftLabel, showRightIcons }: NavbarProps) {
+  const { isDevMode, toggleDevMode } = useDevMode();
+
   return (
     <div
       className="w-full flex justify-center"
@@ -61,22 +64,13 @@ export default function Navbar({ title, leftLabel, showRightIcons }: NavbarProps
             <>
               <button
                 type="button"
+                onClick={toggleDevMode}
                 className="p-1 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center"
-                aria-label="Корзина"
-              >
-                <Image
-                  src="/cart.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="shrink-0"
-                  style={{ width: 24, height: 24 }}
-                />
-              </button>
-              <button
-                type="button"
-                className="p-1 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center"
-                aria-label="Настройки"
+                style={{
+                  backgroundColor: isDevMode ? "rgba(146, 50, 235, 0.2)" : "transparent",
+                  outline: isDevMode ? "1px solid var(--color-accent)" : "none",
+                }}
+                aria-label={isDevMode ? "Выключить dev mode" : "Включить dev mode"}
               >
                 <Image
                   src="/Slider_03.svg"

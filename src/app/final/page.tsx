@@ -8,9 +8,12 @@ import FinalRevealView from "@/components/final/FinalRevealView";
 import FinalStakeIntroView from "@/components/final/FinalStakeIntroView";
 import FinalStakeTurnView from "@/components/final/FinalStakeTurnView";
 import useFinalPageModel from "@/features/final/model/useFinalPageModel";
+import { useDevMode } from "@/features/dev/model/DevModeProvider";
+import DevFinalPanel from "@/components/dev/DevFinalPanel";
 
 export default function FinalPage() {
   const model = useFinalPageModel();
+  const { isDevMode } = useDevMode();
 
   if (!model.isHydrated) {
     return <div className="min-h-screen" style={{ backgroundColor: "var(--color-background-light)" }} />;
@@ -68,6 +71,13 @@ export default function FinalPage() {
           <FinalResultView winner={model.winner} allPlayers={model.allPlayers} onRestart={model.restartGame} />
         )}
       </main>
+      {isDevMode ? (
+        <DevFinalPanel
+          participants={model.participants}
+          onSetParticipantScore={model.devSetParticipantScore}
+          onSetPhase={model.devSetPhase}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./styles/globals.css";
+import { DevModeProvider } from "@/features/dev/model/DevModeProvider";
 
 export const metadata: Metadata = {
   title: "Твоя игра",
@@ -13,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body>{children}</body>
+      <body>
+        <DevModeProvider>{children}</DevModeProvider>
+      </body>
     </html>
   );
 }

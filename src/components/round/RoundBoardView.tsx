@@ -19,6 +19,7 @@ type RoundBoardViewProps = {
   answeredCellKeys: string[];
   onCellClick: (topicId: number, points: number) => void;
   chooserPlayerId: string | null;
+  isDevMode?: boolean;
   players: Array<{
     id: string;
     name: string;
@@ -34,6 +35,7 @@ export default function RoundBoardView({
   answeredCellKeys,
   onCellClick,
   chooserPlayerId,
+  isDevMode = false,
   players,
 }: RoundBoardViewProps) {
   return (
@@ -68,12 +70,16 @@ export default function RoundBoardView({
               {topic.questions.map((question) => (
                 (() => {
                   const isAnswered = answeredCellKeys.includes(getCellKey(topic.id, question.points));
+                  const typeLabel =
+                    question.type === "cat_in_bag" ? "Кот в мешке" : question.type === "auction" ? "Аукцион" : "Обычный";
+                  const devHint = `Тип: ${typeLabel}\nВопрос: ${question.question}\nОтвет: ${question.answer}`;
                   return (
                 <button
                   key={question.id}
                   type="button"
                   disabled={isAnswered}
                   onClick={() => onCellClick(topic.id, question.points)}
+                  title={isDevMode ? devHint : undefined}
                   className={`${CELL_BASE_CLASS} font-semibold ${isAnswered ? "opacity-40 cursor-not-allowed hover:border-(--color-border)" : ""}`}
                   style={{
                     color: "var(--color-text)",

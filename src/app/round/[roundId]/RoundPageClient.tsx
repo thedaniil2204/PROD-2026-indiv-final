@@ -6,6 +6,8 @@ import Navbar from "@/components/ui/Navbar";
 import RoundBoardView from "@/components/round/RoundBoardView";
 import RoundQuestionView from "@/components/round/RoundQuestionView";
 import RoundCompletionView from "@/components/round/RoundCompletionView";
+import DevRoundPanel from "@/components/dev/DevRoundPanel";
+import { useDevMode } from "@/features/dev/model/DevModeProvider";
 import { toQuestionPlayers } from "../../../features/round/model/roundSelectors";
 import useRoundPageModel from "../../../features/round/model/useRoundPageModel";
 
@@ -15,6 +17,7 @@ type RoundPageClientProps = {
 
 export default function RoundPageClient({ roundId }: RoundPageClientProps) {
   const router = useRouter();
+  const { isDevMode } = useDevMode();
   const {
     round,
     isRoundValid,
@@ -44,6 +47,8 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
     handleSelectCatStake,
     handleAuctionPlaceBid,
     handleAuctionPass,
+    devSetPlayerScore,
+    devSetView,
   } = useRoundPageModel(roundId);
   const totalQuestions = round.topics.reduce((sum, topic) => sum + topic.questions.length, 0);
   const isRoundComplete = answeredCellKeys.length >= totalQuestions;
@@ -87,6 +92,7 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
               answeredCellKeys={answeredCellKeys}
               onCellClick={handleCellClick}
               chooserPlayerId={chooserPlayerId}
+              isDevMode={isDevMode}
               players={players}
             />
           )
@@ -124,6 +130,13 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
           />
         )}
       </div>
+      {isDevMode ? (
+        <DevRoundPanel
+          players={players}
+          onSetPlayerScore={devSetPlayerScore}
+          onSetView={devSetView}
+        />
+      ) : null}
     </div>
   );
 }

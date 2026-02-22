@@ -84,6 +84,16 @@ export default function useRoundPageModel(roundId: string) {
     handleSelectCatStake: interaction.handleSelectCatStake,
     handleAuctionPlaceBid: interaction.handleAuctionPlaceBid,
     handleAuctionPass: interaction.handleAuctionPass,
+    devSetPlayerScore: (playerId: string, score: number) => {
+      if (!Number.isFinite(score)) return;
+      state.setPlayers((prev) =>
+        prev.map((player) => (player.id === playerId ? { ...player, score: Math.trunc(score) } : player))
+      );
+    },
+    devSetView: (nextView: "board" | "question") => {
+      if (nextView === "question" && !currentQuestion) return;
+      state.setView(nextView);
+    },
   };
 }
 
