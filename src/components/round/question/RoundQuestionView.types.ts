@@ -9,6 +9,7 @@ export type RoundQuestionViewProps = {
   questionType: QuestionType;
   specialLabel: string | null;
   specialQuestion: string | null;
+  specialAnswer: string | null;
   catTargetPlayerId: string | null;
   catStake: number | null;
   catStakeOptions: number[];

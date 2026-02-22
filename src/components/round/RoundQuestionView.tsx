@@ -3,6 +3,7 @@ import LeftInfoPanel from "@/components/round/question/LeftInfoPanel";
 import TimerCircle from "@/components/round/question/TimerCircle";
 import RightActionPanel from "@/components/round/question/RightActionPanel";
 import type { RoundQuestionViewProps } from "@/components/round/question/RoundQuestionView.types";
+import { useDevMode } from "@/features/dev/model/DevModeProvider";
 
 const BACK_BUTTON_CLASS = [
   "px-6 py-3 rounded-xl border-2 border-(--color-border)",
@@ -19,6 +20,7 @@ export default function RoundQuestionView({
   questionType,
   specialLabel,
   specialQuestion,
+  specialAnswer,
   catTargetPlayerId,
   catStake,
   catStakeOptions,
@@ -37,6 +39,7 @@ export default function RoundQuestionView({
   onSubmitAnswer,
 }: RoundQuestionViewProps) {
   const [answerInput, setAnswerInput] = useState("");
+  const { isDevMode } = useDevMode();
   const activePlayerId = activeResponderId ?? "";
 
   const formatKey = (value: string | null) => {
@@ -83,6 +86,7 @@ export default function RoundQuestionView({
       ? "Ответ неверный"
       : "Таймер ответа";
   const specialIconSrc = isAuctionFlow ? "/auction-icon.svg" : "/cat-in-bag-icon.svg";
+  const devCorrectAnswer = specialAnswer ?? question?.answer ?? null;
 
   return (
     <main
@@ -166,6 +170,11 @@ export default function RoundQuestionView({
             Проверить
           </button>
         </div>
+        {isDevMode && devCorrectAnswer ? (
+          <p className="rounded-lg border border-(--color-accent) bg-(--color-background-light) px-3 py-1 text-white/90">
+            Правильный ответ: {devCorrectAnswer}
+          </p>
+        ) : null}
 
         <button
           type="button"

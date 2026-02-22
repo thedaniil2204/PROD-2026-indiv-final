@@ -80,12 +80,17 @@ export default function RoundBoardView({
                   disabled={isAnswered}
                   onClick={() => onCellClick(topic.id, question.points)}
                   title={isDevMode ? devHint : undefined}
-                  className={`${CELL_BASE_CLASS} font-semibold ${isAnswered ? "opacity-40 cursor-not-allowed hover:border-(--color-border)" : ""}`}
+                  className={`${CELL_BASE_CLASS} relative font-semibold ${isAnswered ? "opacity-40 cursor-not-allowed hover:border-(--color-border)" : ""}`}
                   style={{
                     color: "var(--color-text)",
                     fontSize: "var(--font-size-h6)",
                   }}
                 >
+                  {isDevMode && question.type !== "regular" ? (
+                    <span className="absolute right-2 top-1 text-[10px] text-(--color-accent)">
+                      {question.type === "cat_in_bag" ? "CAT" : "AUC"}
+                    </span>
+                  ) : null}
                   {question.points}
                 </button>
                   );

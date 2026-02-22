@@ -45,4 +45,10 @@
   --round-card-input-font-size: 12px;
   --round-card-min-width: 100px;
   --round-card-min-height: 150px;
+
+  --dev-panel-width: 200px;
+  --dev-panel-top: 96px;
+  --dev-panel-right: 12px;
+  --dev-panel-bottom: 16px;
+  --dev-panel-max-height: calc(100vh - 7rem);
 }

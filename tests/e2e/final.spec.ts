@@ -73,3 +73,40 @@ test("кнопка рестарта в финале очищает состоя�
   await page.getByRole("button", { name: "Играть снова" }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("финал: если все игроки с неположительным счетом, показывается завершение игры", async ({ page }) => {
+  await seedStorage(page, {
+    players: [
+      { ...seededPlayers[0], score: 0 },
+      { ...seededPlayers[1], score: -200 },
+      { ...seededPlayers[2], score: -10 },
+    ],
+  });
+  await page.goto("/final/");
+  await expect(page.getByText("Нет игроков с положительным счетом. Игра завершена.")).toBeVisible();
+});
+
+test("финал: неверный ответ уменьшает счет на сумму ставки", async ({ page }) => {
+  await seedStorage(page, {
+    players: [{ ...seededPlayers[0], score: 500 }, { ...seededPlayers[1], score: 200 }],
+  });
+  await page.goto("/final/");
+  await page.getByRole("button", { name: "Далее" }).click();
+
+  await page.getByPlaceholder("Ставка").fill("100");
+  await page.getByRole("button", { name: "Готово" }).click();
+  await page.getByPlaceholder("Ставка").fill("50");
+  await page.getByRole("button", { name: "Готово" }).click();
+
+  await page.getByRole("button", { name: "Готов" }).click();
+  await page.getByPlaceholder("Ваш ответ").fill("ошибка");
+  await page.getByRole("button", { name: "Ответить" }).click();
+  await page.getByRole("button", { name: "Готов" }).click();
+  await page.getByPlaceholder("Ваш ответ").fill("ошибка");
+  await page.getByRole("button", { name: "Ответить" }).click();
+  await page.getByRole("button", { name: "Показать победителя" }).click();
+
+  const players = await readStorageJson<Array<{ id: string; score: number }>>(page, "tvgame:v1:players");
+  expect(players?.find((p) => p.id === "p1")?.score).toBe(400);
+  expect(players?.find((p) => p.id === "p2")?.score).toBe(150);
+});

@@ -14,7 +14,16 @@ export default function DevRoundPanel({ players, onSetPlayerScore, onSetView }: 
   const [scoreDrafts, setScoreDrafts] = useState<Record<string, string>>({});
 
   return (
-    <section className="fixed top-24 right-3 bottom-4 z-50 w-[200px] max-h-[calc(100vh-7rem)] overflow-y-auto rounded-xl border-2 border-(--color-accent) bg-(--color-background-dark) p-3 text-white shadow-lg">
+    <section
+      className="fixed z-50 overflow-y-auto rounded-xl border-2 border-(--color-accent) bg-(--color-background-dark) p-3 text-white shadow-lg"
+      style={{
+        width: "var(--dev-panel-width)",
+        top: "var(--dev-panel-top)",
+        right: "var(--dev-panel-right)",
+        bottom: "var(--dev-panel-bottom)",
+        maxHeight: "var(--dev-panel-max-height)",
+      }}
+    >
       <p className="mb-2 text-sm font-semibold text-(--color-accent)">DEV MODE</p>
       <div className="mb-3 flex flex-wrap gap-2">
         <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => onSetView("board")}>

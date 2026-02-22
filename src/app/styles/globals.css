@@ -7,3 +7,32 @@ body {
   background: var(--color-background-light);
   color: var(--color-text);
 }
+
+/* Dev request: unify legacy white text classes to design text color */
+[class*="text-white"] {
+  color: var(--color-text) !important;
+}
+
+[class*="text-white/95"] {
+  color: color-mix(in srgb, var(--color-text) 95%, transparent) !important;
+}
+
+[class*="text-white/90"] {
+  color: color-mix(in srgb, var(--color-text) 90%, transparent) !important;
+}
+
+[class*="text-white/85"] {
+  color: color-mix(in srgb, var(--color-text) 85%, transparent) !important;
+}
+
+[class*="text-white/80"] {
+  color: color-mix(in srgb, var(--color-text) 80%, transparent) !important;
+}
+
+[class*="text-white/75"] {
+  color: color-mix(in srgb, var(--color-text) 75%, transparent) !important;
+}
+
+[class*="placeholder-white/50"]::placeholder {
+  color: color-mix(in srgb, var(--color-text) 50%, transparent) !important;
+}

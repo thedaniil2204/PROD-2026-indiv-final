@@ -35,6 +35,7 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
     answerFeedback,
     specialLabel,
     specialQuestion,
+    specialAnswer,
     catTargetPlayerId,
     catStake,
     catStakeOptions,
@@ -107,6 +108,7 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
             questionType={currentQuestion?.type ?? "regular"}
             specialLabel={specialLabel}
             specialQuestion={specialQuestion}
+            specialAnswer={specialAnswer}
             catTargetPlayerId={catTargetPlayerId}
             catStake={catStake}
             catStakeOptions={catStakeOptions}

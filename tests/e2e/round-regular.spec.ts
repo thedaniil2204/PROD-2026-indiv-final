@@ -71,3 +71,28 @@ test("во втором раунде первый выбор получает и
     return state.chooserPlayerId === "p2";
   });
 });
+
+test("reload в режиме вопроса сохраняет этап и открытый вопрос", async ({ page }) => {
+  await seedStorage(page, {
+    players: seededPlayers,
+    roundById: {
+      "1": makeRoundState("1", {
+        view: "question",
+        currentQuestionId: 11,
+        questionPhase: "waiting_buzz",
+        remainingSeconds: 25,
+      }),
+    },
+  });
+  await page.goto("/round/1/");
+  await expect(page.getByText("Для ответа нажмите свою клавишу")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText("Для ответа нажмите свою клавишу")).toBeVisible();
+  await page.waitForFunction(() => {
+    const raw = window.localStorage.getItem("tvgame:v1:round:1");
+    if (!raw) return false;
+    const state = JSON.parse(raw) as { view: string; currentQuestionId: number | null };
+    return state.view === "question" && state.currentQuestionId === 11;
+  });
+});
