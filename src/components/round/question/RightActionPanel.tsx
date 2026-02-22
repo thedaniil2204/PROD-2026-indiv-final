@@ -10,7 +10,6 @@ type RightActionPanelProps = {
   isAuctionUnavailable: boolean;
   isWaitingBuzz: boolean;
   isAuctionFlow: boolean;
-  isAnswering: boolean;
   catStakeOptions: number[];
   specialLabel: string | null;
   auctionTurnPlayerName: string;
@@ -33,7 +32,6 @@ export default function RightActionPanel({
   isAuctionUnavailable,
   isWaitingBuzz,
   isAuctionFlow,
-  isAnswering,
   catStakeOptions,
   specialLabel,
   auctionTurnPlayerName,

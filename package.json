@@ -6,9 +6,10 @@
     "dev": "next dev",
     "build": "node scripts/prepare-public-for-build.cjs && npx next build && node scripts/copy-out-to-public.cjs",
     "start": "npx kill-port 5000 && npm run build && npx serve public -s -l 5000",
-    "lint": "npx next lint",
+    "lint": "eslint src tests --max-warnings=0",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:integration": "vitest run"
   },
   "dependencies": {
     "next": "16.1.6",
@@ -27,6 +28,7 @@
     "kill-port": "^2.0.1",
     "serve": "^14",
     "tailwindcss": "^4",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^4.0.18"
   }
 }

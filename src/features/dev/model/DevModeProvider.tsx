@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 
 type DevModeContextValue = {
   isDevMode: boolean;
@@ -11,12 +11,10 @@ const DEV_MODE_KEY = "tvgame:v1:dev-mode";
 const DevModeContext = createContext<DevModeContextValue | null>(null);
 
 export function DevModeProvider({ children }: { children: React.ReactNode }) {
-  const [isDevMode, setIsDevMode] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    setIsDevMode(window.localStorage.getItem(DEV_MODE_KEY) === "1");
-  }, []);
+  const [isDevMode, setIsDevMode] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem(DEV_MODE_KEY) === "1";
+  });
 
   const toggleDevMode = () => {
     setIsDevMode((prev) => {

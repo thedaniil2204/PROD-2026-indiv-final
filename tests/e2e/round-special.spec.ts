@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 import { seedStorage } from "./helpers/storage";
 import { makeRoundState, seededPlayers } from "./helpers/fixtures";
 
