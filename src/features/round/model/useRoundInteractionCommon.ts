@@ -22,23 +22,15 @@ export default function useRoundInteractionCommon(
   params: UseRoundInteractionHandlersParams
 ): UseRoundInteractionCommonResult {
   const closeDelayRef = params.closeDelayRef;
+  const { actions } = params;
 
   const resetSpecialState = useCallback(() => {
-    const specialState = createResetSpecialPatch();
-    params.setSpecialLabel(specialState.specialLabel);
-    params.setSpecialQuestion(specialState.specialQuestion);
-    params.setSpecialAnswer(specialState.specialAnswer);
-    params.setCatTargetPlayerId(specialState.catTargetPlayerId);
-    params.setCatStake(specialState.catStake);
-    params.setAuctionCurrentBid(specialState.auctionCurrentBid);
-    params.setAuctionResponderId(specialState.auctionResponderId);
-    params.setAuctionTurnPlayerId(specialState.auctionTurnPlayerId);
-    params.setAuctionPassedPlayerIds(specialState.auctionPassedPlayerIds);
-  }, [params]);
+    actions.patchSpecialState(createResetSpecialPatch());
+  }, [actions]);
 
   const getNextAuctionTurn = useCallback(
     (currentPlayerId: string | null, passedIds: string[]) => {
-      const activeIds = params.players
+      const activeIds = params.modelState.players
         .filter((player) => !passedIds.includes(player.id))
         .map((player) => player.id);
       if (activeIds.length === 0) return null;
@@ -47,38 +39,28 @@ export default function useRoundInteractionCommon(
       if (currentIndex === -1) return activeIds[0];
       return activeIds[(currentIndex + 1) % activeIds.length];
     },
-    [params.players]
+    [params.modelState.players]
   );
 
   const closeCurrentQuestion = useCallback(
     (question: RoundQuestion, nextChooserPlayerId: string | null) => {
       const cellKey = getCellKey(question.topicId, question.points);
-      params.setAnsweredCellKeys((prev) => (prev.includes(cellKey) ? prev : [...prev, cellKey]));
-      const resolvedState = moveToResolvedState(params.runtimeState, nextChooserPlayerId);
-      params.setQuestionPhase(resolvedState.questionPhase);
-      params.setActiveResponderId(resolvedState.activeResponderId);
-      params.setFailedResponderIds(resolvedState.failedResponderIds);
-      params.setRemainingSeconds(resolvedState.remainingSeconds);
-      params.setChooserPlayerId(resolvedState.chooserPlayerId);
-      params.setAnswerFeedback(null);
+      actions.setAnsweredCellKeys((prev) => (prev.includes(cellKey) ? prev : [...prev, cellKey]));
+      actions.patchRuntimeState(moveToResolvedState(params.modelState.runtimeState, nextChooserPlayerId));
+      actions.setAnswerFeedback(null);
       resetSpecialState();
-      params.setCurrentQuestion(null);
+      actions.setCurrentQuestion(null);
 
-      const closedState = createClosePatch(nextChooserPlayerId);
-      params.setQuestionPhase(closedState.questionPhase);
-      params.setActiveResponderId(closedState.activeResponderId);
-      params.setFailedResponderIds(closedState.failedResponderIds);
-      params.setRemainingSeconds(closedState.remainingSeconds);
-      params.setView("board");
+      actions.patchRuntimeState(createClosePatch(nextChooserPlayerId));
+      actions.setView("board");
     },
-    [params, resetSpecialState]
+    [actions, params.modelState.runtimeState, resetSpecialState]
   );
 
   const resolveAnswerWithDelay = useCallback(
     (options: { isCorrect: boolean; onAfterDelay: () => void }) => {
-      params.setQuestionPhase("resolved");
-      params.setRemainingSeconds(null);
-      params.setAnswerFeedback(options.isCorrect ? "correct" : "incorrect");
+      actions.patchRuntimeState({ questionPhase: "resolved", remainingSeconds: null });
+      actions.setAnswerFeedback(options.isCorrect ? "correct" : "incorrect");
       if (closeDelayRef.current) {
         window.clearTimeout(closeDelayRef.current);
       }
@@ -87,7 +69,7 @@ export default function useRoundInteractionCommon(
         options.onAfterDelay();
       }, 1400);
     },
-    [params, closeDelayRef]
+    [actions, closeDelayRef]
   );
 
   const handleBackToBoard = useCallback(() => {
@@ -95,16 +77,12 @@ export default function useRoundInteractionCommon(
       window.clearTimeout(closeDelayRef.current);
       closeDelayRef.current = null;
     }
-    params.setCurrentQuestion(null);
-    const closedState = createClosePatch(params.chooserPlayerId);
-    params.setQuestionPhase(closedState.questionPhase);
-    params.setActiveResponderId(closedState.activeResponderId);
-    params.setFailedResponderIds(closedState.failedResponderIds);
-    params.setRemainingSeconds(closedState.remainingSeconds);
-    params.setAnswerFeedback(null);
+    actions.setCurrentQuestion(null);
+    actions.patchRuntimeState(createClosePatch(params.modelState.runtimeState.chooserPlayerId));
+    actions.setAnswerFeedback(null);
     resetSpecialState();
-    params.setView("board");
-  }, [params, resetSpecialState, closeDelayRef]);
+    actions.setView("board");
+  }, [actions, params.modelState.runtimeState.chooserPlayerId, resetSpecialState, closeDelayRef]);
 
   return {
     resetSpecialState,

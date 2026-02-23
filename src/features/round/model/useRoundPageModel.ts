@@ -17,52 +17,55 @@ export default function useRoundPageModel(roundId: string) {
   const isSecondRound = roundId === "2";
   const specialPools = isSecondRound ? { catInBag: round2CatInBagData, auction: round2AuctionData } : null;
   const baseRound = useMemo(() => generateRoundLayout(roundSource), [roundSource]);
-  const state = useRoundModelState(baseRound.topics);
-  const { topics, players, currentQuestion, questionPhase, auctionTurnPlayerId } = state;
+  const { modelState, actions, defaultChooserPlayerId } = useRoundModelState(baseRound.topics);
+  const { topics, players, currentQuestion, runtimeState, specialState } = modelState;
+  const { questionPhase, activeResponderId, failedResponderIds, remainingSeconds, chooserPlayerId } = runtimeState;
+  const {
+    specialLabel,
+    specialQuestion,
+    specialAnswer,
+    catTargetPlayerId,
+    catStake,
+    auctionCurrentBid,
+    auctionResponderId,
+    auctionTurnPlayerId,
+  } = specialState;
   const round = useMemo(() => ({ ...baseRound, topics }), [baseRound, topics]);
   const isRoundValid = useMemo(() => isRoundDataValid(round), [round]);
 
   useRoundInitialization({
-    roundId, baseTopics: baseRound.topics, setPlayers: state.setPlayers, setTopics: state.setTopics,
-    setIsHydrated: state.setIsHydrated, setView: state.setView, setCurrentQuestion: state.setCurrentQuestion,
-    setAnsweredCellKeys: state.setAnsweredCellKeys, setRuntimeState: state.setRuntimeState,
-    setSpecialState: state.setSpecialState,
+    roundId,
+    baseTopics: baseRound.topics,
+    actions,
   });
 
   const interaction = useRoundInteractionHandlers({
-    roundTopics: round.topics, roundId, catInBagPool: specialPools?.catInBag ?? null,
-    auctionPool: specialPools?.auction ?? null, answeredCellKeys: state.answeredCellKeys,
-    chooserPlayerId: state.chooserPlayerId, defaultChooserPlayerId: state.defaultChooserPlayerId, players,
-    runtimeState: state.runtimeState, currentQuestion, questionPhase, activeResponderId: state.activeResponderId,
-    failedResponderIds: state.failedResponderIds, specialAnswer: state.specialAnswer,
-    catTargetPlayerId: state.catTargetPlayerId, catStake: state.catStake,
-    auctionCurrentBid: state.auctionCurrentBid, auctionResponderId: state.auctionResponderId,
-    auctionTurnPlayerId, auctionPassedPlayerIds: state.auctionPassedPlayerIds, closeDelayRef,
-    setView: state.setView, setCurrentQuestion: state.setCurrentQuestion, setAnsweredCellKeys: state.setAnsweredCellKeys,
-    setQuestionPhase: state.setQuestionPhase, setActiveResponderId: state.setActiveResponderId,
-    setFailedResponderIds: state.setFailedResponderIds, setRemainingSeconds: state.setRemainingSeconds,
-    setChooserPlayerId: state.setChooserPlayerId, setAnswerFeedback: state.setAnswerFeedback,
-    setSpecialLabel: state.setSpecialLabel, setSpecialQuestion: state.setSpecialQuestion,
-    setSpecialAnswer: state.setSpecialAnswer, setCatTargetPlayerId: state.setCatTargetPlayerId,
-    setCatStake: state.setCatStake, setAuctionCurrentBid: state.setAuctionCurrentBid,
-    setAuctionResponderId: state.setAuctionResponderId, setAuctionTurnPlayerId: state.setAuctionTurnPlayerId,
-    setAuctionPassedPlayerIds: state.setAuctionPassedPlayerIds, setPlayers: state.setPlayers,
+    roundTopics: round.topics,
+    roundId,
+    catInBagPool: specialPools?.catInBag ?? null,
+    auctionPool: specialPools?.auction ?? null,
+    defaultChooserPlayerId,
+    modelState,
+    actions,
+    closeDelayRef,
   });
 
   useRoundRuntimeEffects({
-    isHydrated: state.isHydrated, players, view: state.view, currentQuestion, questionPhase,
-    remainingSeconds: state.remainingSeconds, chooserPlayerId: state.chooserPlayerId,
-    defaultChooserPlayerId: state.defaultChooserPlayerId, auctionTurnPlayerId,
-    auctionResponderId: state.auctionResponderId, failedResponderIds: state.failedResponderIds,
-    runtimeState: state.runtimeState, closeDelayRef, setQuestionPhase: state.setQuestionPhase,
-    setActiveResponderId: state.setActiveResponderId, setRemainingSeconds: state.setRemainingSeconds,
+    modelState,
+    defaultChooserPlayerId,
+    actions,
+    closeDelayRef,
     closeCurrentQuestion: interaction.closeCurrentQuestion,
   });
 
   useRoundPersistence({
-    isHydrated: state.isHydrated, roundId, view: state.view, currentQuestionId: currentQuestion?.id ?? null,
-    answeredCellKeys: state.answeredCellKeys, runtimeState: state.runtimeState ?? INITIAL_QUESTION_RUNTIME_STATE,
-    specialState: state.specialState,
+    isHydrated: modelState.isHydrated,
+    roundId,
+    view: modelState.view,
+    currentQuestionId: currentQuestion?.id ?? null,
+    answeredCellKeys: modelState.answeredCellKeys,
+    runtimeState: runtimeState ?? INITIAL_QUESTION_RUNTIME_STATE,
+    specialState,
   });
 
   const catStakeOptions = isSecondRound ? [200, 1000] : [100, 500];
@@ -70,15 +73,15 @@ export default function useRoundPageModel(roundId: string) {
   const auctionTurnPlayer = players.find((player) => player.id === auctionTurnPlayerId) ?? null;
 
   return {
-    round, isRoundValid, view: state.view, currentQuestion, players, answeredCellKeys: state.answeredCellKeys,
+    round, isRoundValid, view: modelState.view, currentQuestion, players, answeredCellKeys: modelState.answeredCellKeys,
     handleCellClick: interaction.handleCellClick, handleBackToBoard: interaction.handleBackToBoard,
-    handleSubmitAnswer: interaction.handleSubmitAnswer, questionPhase, activeResponderId: state.activeResponderId,
-    failedResponderIds: state.failedResponderIds, chooserPlayerId: state.chooserPlayerId,
-    remainingSeconds: state.remainingSeconds, answerFeedback: state.answerFeedback, specialLabel: state.specialLabel,
-    specialQuestion: state.specialQuestion, specialAnswer: state.specialAnswer,
-    catTargetPlayerId: state.catTargetPlayerId, catStake: state.catStake,
+    handleSubmitAnswer: interaction.handleSubmitAnswer, questionPhase, activeResponderId,
+    failedResponderIds, chooserPlayerId,
+    remainingSeconds, answerFeedback: modelState.answerFeedback, specialLabel,
+    specialQuestion, specialAnswer,
+    catTargetPlayerId, catStake,
     catStakeOptions,
-    auctionCurrentBid: state.auctionCurrentBid, auctionResponderId: state.auctionResponderId, auctionTurnPlayerId,
+    auctionCurrentBid, auctionResponderId, auctionTurnPlayerId,
     auctionMinimumBid,
     auctionTurnPlayerMaxBid: auctionTurnPlayer?.score ?? null,
     handleSelectCatTarget: interaction.handleSelectCatTarget,
@@ -87,13 +90,13 @@ export default function useRoundPageModel(roundId: string) {
     handleAuctionPass: interaction.handleAuctionPass,
     devSetPlayerScore: (playerId: string, score: number) => {
       if (!Number.isFinite(score)) return;
-      state.setPlayers((prev) =>
+      actions.setPlayers((prev) =>
         prev.map((player) => (player.id === playerId ? { ...player, score: Math.trunc(score) } : player))
       );
     },
     devSetView: (nextView: "board" | "question") => {
       if (nextView === "question" && !currentQuestion) return;
-      state.setView(nextView);
+      actions.setView(nextView);
     },
   };
 }

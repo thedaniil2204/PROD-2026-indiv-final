@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
+import type { FinalStoredState } from "@/lib/storage/finalStorage";
 
 type UseFinalRuntimeEffectsParams = {
-  phase: "stake_intro" | "stake_turn" | "answer_ready" | "answering" | "reveal" | "result";
-  remainingSeconds: number | null;
+  modelState: FinalStoredState;
   onTick: () => void;
   onTimeout: () => void;
 };
 
 export default function useFinalRuntimeEffects({
-  phase,
-  remainingSeconds,
+  modelState,
   onTick,
   onTimeout,
 }: UseFinalRuntimeEffectsParams): void {
+  const { phase, remainingSeconds } = modelState;
+
   useEffect(() => {
     if (phase !== "answering") return;
     if (remainingSeconds === null) return;

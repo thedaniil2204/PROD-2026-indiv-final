@@ -22,8 +22,9 @@ export default function useRoundSubmitAnswerHandler({
 }: UseRoundSubmitAnswerHandlerParams) {
   return useCallback(
     (value: string, playerId: string) => {
-      if (!params.currentQuestion) return;
-      const expectedAnswer = params.specialAnswer ?? params.currentQuestion.answer;
+      const { currentQuestion, specialState } = params.modelState;
+      if (!currentQuestion) return;
+      const expectedAnswer = specialState.specialAnswer ?? currentQuestion.answer;
       const handledByCat = applyCatAnswer(
         params,
         value,

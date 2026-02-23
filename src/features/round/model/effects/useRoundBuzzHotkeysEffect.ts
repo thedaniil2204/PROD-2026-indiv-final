@@ -7,27 +7,14 @@ import type { UseRoundRuntimeEffectsParams } from "@/features/round/model/effect
 
 type Params = Pick<
   UseRoundRuntimeEffectsParams,
-  | "view"
-  | "questionPhase"
-  | "players"
-  | "failedResponderIds"
-  | "runtimeState"
-  | "setQuestionPhase"
-  | "setActiveResponderId"
-  | "setRemainingSeconds"
+  | "modelState"
+  | "actions"
 >;
 
 export default function useRoundBuzzHotkeysEffect(params: Params): void {
-  const {
-    view,
-    questionPhase,
-    players,
-    failedResponderIds,
-    runtimeState,
-    setQuestionPhase,
-    setActiveResponderId,
-    setRemainingSeconds,
-  } = params;
+  const { modelState, actions } = params;
+  const { view, players, runtimeState } = modelState;
+  const { questionPhase, failedResponderIds } = runtimeState;
 
   useEffect(() => {
     if (view !== "question") return;
@@ -38,10 +25,10 @@ export default function useRoundBuzzHotkeysEffect(params: Params): void {
       );
       if (!responder) return;
       event.preventDefault();
-      const answeringState = moveToAnsweringState(runtimeState, responder.id);
-      setQuestionPhase(answeringState.questionPhase);
-      setActiveResponderId(answeringState.activeResponderId);
-      setRemainingSeconds(null);
+      actions.patchRuntimeState({
+        ...moveToAnsweringState(runtimeState, responder.id),
+        remainingSeconds: null,
+      });
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -51,8 +38,6 @@ export default function useRoundBuzzHotkeysEffect(params: Params): void {
     players,
     failedResponderIds,
     runtimeState,
-    setQuestionPhase,
-    setActiveResponderId,
-    setRemainingSeconds,
+    actions,
   ]);
 }

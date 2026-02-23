@@ -1,32 +1,31 @@
 "use client";
 
 import { useEffect } from "react";
-import type { SetStateAction } from "react";
 import { loadPlayers, loadRoundState } from "@/lib/storage/gameStorage";
 import { findQuestionById } from "@/features/round/model/roundSelectors";
-import { INITIAL_PLAYERS, type RoundPlayer, type SpecialRoundState } from "@/features/round/model/types";
-import type { QuestionRuntimeState } from "@/features/round/model/roundStateMachine";
-import type { RoundQuestion, RoundTopic } from "@/types/game";
-import type { View } from "@/features/round/model/types";
+import { INITIAL_PLAYERS, type RoundPlayer } from "@/features/round/model/types";
+import type { RoundTopic } from "@/types/game";
 import {
   buildRestoredRuntimeState,
   buildRestoredSpecialState,
   resolveInitialSpecialTopics,
 } from "@/features/round/model/roundInitializationHelpers";
-
-type SetState<T> = (value: SetStateAction<T>) => void;
+import type { RoundModelActions } from "@/features/round/model/state/roundModelActions";
 
 type UseRoundInitializationParams = {
   roundId: string;
   baseTopics: RoundTopic[];
-  setPlayers: SetState<RoundPlayer[]>;
-  setTopics: SetState<RoundTopic[]>;
-  setIsHydrated: SetState<boolean>;
-  setView: SetState<View>;
-  setCurrentQuestion: SetState<RoundQuestion | null>;
-  setAnsweredCellKeys: SetState<string[]>;
-  setRuntimeState: SetState<QuestionRuntimeState>;
-  setSpecialState: SetState<SpecialRoundState>;
+  actions: Pick<
+    RoundModelActions,
+    | "setPlayers"
+    | "setTopics"
+    | "setIsHydrated"
+    | "setView"
+    | "setCurrentQuestion"
+    | "setAnsweredCellKeys"
+    | "setRuntimeState"
+    | "setSpecialState"
+  >;
 };
 
 function getInitialChooserPlayerId(roundId: string, players: RoundPlayer[]): string | null {
@@ -36,71 +35,53 @@ function getInitialChooserPlayerId(roundId: string, players: RoundPlayer[]): str
 }
 
 export default function useRoundInitialization(params: UseRoundInitializationParams): void {
-  const {
-    roundId,
-    baseTopics,
-    setPlayers,
-    setTopics,
-    setIsHydrated,
-    setView,
-    setCurrentQuestion,
-    setAnsweredCellKeys,
-    setRuntimeState,
-    setSpecialState,
-  } = params;
+  const { roundId, baseTopics, actions } = params;
 
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
       const loadedPlayers = loadPlayers();
       const nextPlayers =
         loadedPlayers && loadedPlayers.length > 0 ? (loadedPlayers as RoundPlayer[]) : INITIAL_PLAYERS;
-      setPlayers(nextPlayers);
+      actions.setPlayers(nextPlayers);
 
       const restoredState = loadRoundState(roundId);
       const specialTopics = resolveInitialSpecialTopics(baseTopics, restoredState);
       const activeTopics = specialTopics.activeTopics;
-      setTopics(activeTopics);
-      setSpecialState((prev) => ({
+      actions.setTopics(activeTopics);
+      actions.setSpecialState((prev) => ({
         ...prev,
         catInBagQuestionIds: specialTopics.catInBagQuestionIds,
         auctionQuestionIds: specialTopics.auctionQuestionIds,
       }));
 
       if (!restoredState) {
-        setRuntimeState((prev) => ({
+        actions.setRuntimeState((prev) => ({
           ...prev,
           chooserPlayerId: getInitialChooserPlayerId(roundId, nextPlayers),
         }));
-        setIsHydrated(true);
+        actions.setIsHydrated(true);
         return;
       }
 
       const restoredQuestion = findQuestionById(activeTopics, restoredState.currentQuestionId);
-      setView(restoredState.view === "question" && restoredQuestion ? "question" : "board");
-      setCurrentQuestion(restoredQuestion);
-      setAnsweredCellKeys(restoredState.answeredCellKeys);
-      setRuntimeState(buildRestoredRuntimeState(restoredState, nextPlayers[0]?.id ?? null));
-      setSpecialState(
+      actions.setView(restoredState.view === "question" && restoredQuestion ? "question" : "board");
+      actions.setCurrentQuestion(restoredQuestion);
+      actions.setAnsweredCellKeys(restoredState.answeredCellKeys);
+      actions.setRuntimeState(buildRestoredRuntimeState(restoredState, nextPlayers[0]?.id ?? null));
+      actions.setSpecialState(
         buildRestoredSpecialState(
           restoredState,
           specialTopics.catInBagQuestionIds,
           specialTopics.auctionQuestionIds
         )
       );
-      setIsHydrated(true);
+      actions.setIsHydrated(true);
     }, 0);
 
     return () => window.clearTimeout(restoreTimer);
   }, [
     roundId,
     baseTopics,
-    setPlayers,
-    setTopics,
-    setIsHydrated,
-    setView,
-    setCurrentQuestion,
-    setAnsweredCellKeys,
-    setRuntimeState,
-    setSpecialState,
+    actions,
   ]);
 }

@@ -16,21 +16,22 @@ export function applyCatAnswer(
   closeCurrentQuestion: CloseCurrentQuestion,
   resolveAnswerWithDelay: ResolveAnswerWithDelay
 ): boolean {
+  const { modelState, actions } = params;
   const result = reduceCatAnswer({
-    questionPhase: params.questionPhase,
-    catStake: params.catStake,
-    catTargetPlayerId: params.catTargetPlayerId,
-    activeResponderId: params.activeResponderId,
+    questionPhase: modelState.runtimeState.questionPhase,
+    catStake: modelState.specialState.catStake,
+    catTargetPlayerId: modelState.specialState.catTargetPlayerId,
+    activeResponderId: modelState.runtimeState.activeResponderId,
     playerId,
     answerValue: value,
     expectedAnswer,
-    players: params.players,
+    players: modelState.players,
   });
-  if (!result || !params.currentQuestion) return false;
-  params.setPlayers(result.players);
+  if (!result || !modelState.currentQuestion) return false;
+  actions.setPlayers(result.players);
   resolveAnswerWithDelay({
     isCorrect: result.isCorrect,
-    onAfterDelay: () => closeCurrentQuestion(params.currentQuestion!, result.chooserPlayerId),
+    onAfterDelay: () => closeCurrentQuestion(modelState.currentQuestion!, result.chooserPlayerId),
   });
   return true;
 }
@@ -43,21 +44,22 @@ export function applyAuctionAnswer(
   closeCurrentQuestion: CloseCurrentQuestion,
   resolveAnswerWithDelay: ResolveAnswerWithDelay
 ): boolean {
+  const { modelState, actions } = params;
   const result = reduceAuctionAnswer({
-    questionPhase: params.questionPhase,
-    auctionCurrentBid: params.auctionCurrentBid,
-    auctionResponderId: params.auctionResponderId,
-    activeResponderId: params.activeResponderId,
+    questionPhase: modelState.runtimeState.questionPhase,
+    auctionCurrentBid: modelState.specialState.auctionCurrentBid,
+    auctionResponderId: modelState.specialState.auctionResponderId,
+    activeResponderId: modelState.runtimeState.activeResponderId,
     playerId,
     answerValue: value,
     expectedAnswer,
-    players: params.players,
+    players: modelState.players,
   });
-  if (!result || !params.currentQuestion) return false;
-  params.setPlayers(result.players);
+  if (!result || !modelState.currentQuestion) return false;
+  actions.setPlayers(result.players);
   resolveAnswerWithDelay({
     isCorrect: result.isCorrect,
-    onAfterDelay: () => closeCurrentQuestion(params.currentQuestion!, result.chooserPlayerId),
+    onAfterDelay: () => closeCurrentQuestion(modelState.currentQuestion!, result.chooserPlayerId),
   });
   return true;
 }
@@ -69,38 +71,41 @@ export function applyRegularAnswer(
   closeCurrentQuestion: CloseCurrentQuestion,
   resolveAnswerWithDelay: ResolveAnswerWithDelay
 ): boolean {
-  if (!params.currentQuestion) return false;
+  const { modelState, actions } = params;
+  if (!modelState.currentQuestion) return false;
   const result = reduceRegularAnswer({
-    questionPhase: params.questionPhase,
-    activeResponderId: params.activeResponderId,
+    questionPhase: modelState.runtimeState.questionPhase,
+    activeResponderId: modelState.runtimeState.activeResponderId,
     playerId,
     answerValue: value,
-    currentQuestion: params.currentQuestion,
-    players: params.players,
-    failedResponderIds: params.failedResponderIds,
-    chooserPlayerId: params.chooserPlayerId,
+    currentQuestion: modelState.currentQuestion,
+    players: modelState.players,
+    failedResponderIds: modelState.runtimeState.failedResponderIds,
+    chooserPlayerId: modelState.runtimeState.chooserPlayerId,
     defaultChooserPlayerId: params.defaultChooserPlayerId,
   });
   if (result.type === "ignore") return false;
   resolveAnswerWithDelay({
-    isCorrect: normalizeAnswer(value) === normalizeAnswer(params.currentQuestion.answer),
+    isCorrect: normalizeAnswer(value) === normalizeAnswer(modelState.currentQuestion.answer),
     onAfterDelay: () => {
       if (result.type === "correct") {
-        params.setPlayers(result.players);
-        closeCurrentQuestion(params.currentQuestion!, result.chooserPlayerId);
+        actions.setPlayers(result.players);
+        closeCurrentQuestion(modelState.currentQuestion!, result.chooserPlayerId);
         return;
       }
       if (result.type === "incorrect_close") {
-        params.setPlayers(result.players);
-        closeCurrentQuestion(params.currentQuestion!, result.chooserPlayerId);
+        actions.setPlayers(result.players);
+        closeCurrentQuestion(modelState.currentQuestion!, result.chooserPlayerId);
         return;
       }
-      params.setPlayers(result.players);
-      params.setQuestionPhase("waiting_buzz");
-      params.setActiveResponderId(null);
-      params.setFailedResponderIds(result.failedResponderIds);
-      params.setRemainingSeconds(result.remainingSeconds);
-      params.setAnswerFeedback(null);
+      actions.setPlayers(result.players);
+      actions.patchRuntimeState({
+        questionPhase: "waiting_buzz",
+        activeResponderId: null,
+        failedResponderIds: result.failedResponderIds,
+        remainingSeconds: result.remainingSeconds,
+      });
+      actions.setAnswerFeedback(null);
     },
   });
   return true;

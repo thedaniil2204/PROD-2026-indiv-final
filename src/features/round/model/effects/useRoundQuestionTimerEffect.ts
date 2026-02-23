@@ -5,31 +5,17 @@ import type { UseRoundRuntimeEffectsParams } from "@/features/round/model/effect
 
 type Params = Pick<
   UseRoundRuntimeEffectsParams,
-  | "view"
-  | "currentQuestion"
-  | "questionPhase"
-  | "remainingSeconds"
-  | "chooserPlayerId"
   | "defaultChooserPlayerId"
-  | "auctionTurnPlayerId"
-  | "auctionResponderId"
+  | "modelState"
+  | "actions"
   | "closeCurrentQuestion"
-  | "setRemainingSeconds"
 >;
 
 export default function useRoundQuestionTimerEffect(params: Params): void {
-  const {
-    view,
-    currentQuestion,
-    questionPhase,
-    remainingSeconds,
-    chooserPlayerId,
-    defaultChooserPlayerId,
-    auctionTurnPlayerId,
-    auctionResponderId,
-    closeCurrentQuestion,
-    setRemainingSeconds,
-  } = params;
+  const { modelState, defaultChooserPlayerId, closeCurrentQuestion, actions } = params;
+  const { view, currentQuestion, runtimeState, specialState } = modelState;
+  const { questionPhase, remainingSeconds, chooserPlayerId } = runtimeState;
+  const { auctionTurnPlayerId, auctionResponderId } = specialState;
 
   useEffect(() => {
     if (view !== "question") return;
@@ -63,7 +49,7 @@ export default function useRoundQuestionTimerEffect(params: Params): void {
       return () => window.clearTimeout(timeoutId);
     }
     const timer = window.setTimeout(() => {
-      setRemainingSeconds((prev) => (prev === null ? null : Math.max(prev - 1, 0)));
+      actions.setRemainingSeconds((prev) => (prev === null ? null : Math.max(prev - 1, 0)));
     }, 1000);
     return () => window.clearTimeout(timer);
   }, [
@@ -74,6 +60,6 @@ export default function useRoundQuestionTimerEffect(params: Params): void {
     closeCurrentQuestion,
     chooserPlayerId,
     defaultChooserPlayerId,
-    setRemainingSeconds,
+    actions,
   ]);
 }

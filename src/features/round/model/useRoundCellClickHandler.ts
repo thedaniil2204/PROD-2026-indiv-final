@@ -20,19 +20,20 @@ export default function useRoundCellClickHandler({
 }: UseRoundCellClickHandlerParams) {
   return useCallback(
     (topicId: number, points: number) => {
+      const { actions, modelState } = params;
       const closeDelayRef = params.closeDelayRef;
       if (closeDelayRef.current) {
         window.clearTimeout(closeDelayRef.current);
         closeDelayRef.current = null;
       }
-      if (params.answeredCellKeys.includes(getCellKey(topicId, points))) return;
+      if (modelState.answeredCellKeys.includes(getCellKey(topicId, points))) return;
       const question = findQuestionByCell(params.roundTopics, topicId, points);
       if (!question) return;
 
-      const activeChooserPlayerId = params.chooserPlayerId ?? params.defaultChooserPlayerId;
+      const activeChooserPlayerId = modelState.runtimeState.chooserPlayerId ?? params.defaultChooserPlayerId;
       const catInBagPool = params.catInBagPool ?? round1CatInBagData;
       const auctionPool = params.auctionPool ?? round1AuctionData;
-      params.setCurrentQuestion(question);
+      actions.setCurrentQuestion(question);
       resetSpecialState();
 
       if (question.type === "cat_in_bag") {
@@ -40,44 +41,47 @@ export default function useRoundCellClickHandler({
           catInBagPool,
           params.roundTopics.map((topic) => topic.label)
         );
-        params.setSpecialLabel(catItem?.label ?? "Кот в мешке");
-        params.setSpecialQuestion(catItem?.question ?? question.question);
-        params.setSpecialAnswer(catItem?.answer ?? question.answer);
-        params.setQuestionPhase("cat_choose_target");
-        params.setActiveResponderId(null);
-        params.setFailedResponderIds([]);
-        params.setRemainingSeconds(null);
-        params.setChooserPlayerId(activeChooserPlayerId);
+        actions.patchSpecialState({
+          specialLabel: catItem?.label ?? "Кот в мешке",
+          specialQuestion: catItem?.question ?? question.question,
+          specialAnswer: catItem?.answer ?? question.answer,
+        });
+        actions.patchRuntimeState({
+          questionPhase: "cat_choose_target",
+          activeResponderId: null,
+          failedResponderIds: [],
+          remainingSeconds: null,
+          chooserPlayerId: activeChooserPlayerId,
+        });
       } else if (question.type === "auction") {
         const auctionItem = pickRandomSpecialItem(auctionPool);
-        params.setSpecialLabel(auctionItem?.label ?? "Аукцион");
-        params.setSpecialQuestion(auctionItem?.question ?? question.question);
-        params.setSpecialAnswer(auctionItem?.answer ?? question.answer);
         const initialBid = question.points;
-        const initialPassed = params.players
+        const initialPassed = modelState.players
           .filter((player) => player.score < initialBid)
           .map((player) => player.id);
         const nextTurnPlayerId = getNextAuctionTurn(activeChooserPlayerId, initialPassed);
-        params.setAuctionCurrentBid(initialBid);
-        params.setAuctionPassedPlayerIds(initialPassed);
-        params.setAuctionResponderId(null);
-        params.setAuctionTurnPlayerId(nextTurnPlayerId);
-        params.setQuestionPhase("auction_bidding");
-        params.setActiveResponderId(null);
-        params.setFailedResponderIds([]);
-        params.setRemainingSeconds(null);
-        params.setChooserPlayerId(activeChooserPlayerId);
+        actions.patchSpecialState({
+          specialLabel: auctionItem?.label ?? "Аукцион",
+          specialQuestion: auctionItem?.question ?? question.question,
+          specialAnswer: auctionItem?.answer ?? question.answer,
+          auctionCurrentBid: initialBid,
+          auctionPassedPlayerIds: initialPassed,
+          auctionResponderId: null,
+          auctionTurnPlayerId: nextTurnPlayerId,
+        });
+        actions.patchRuntimeState({
+          questionPhase: "auction_bidding",
+          activeResponderId: null,
+          failedResponderIds: [],
+          remainingSeconds: null,
+          chooserPlayerId: activeChooserPlayerId,
+        });
       } else {
-        const openedState = createOpenRegularPatch(activeChooserPlayerId);
-        params.setQuestionPhase(openedState.questionPhase);
-        params.setActiveResponderId(openedState.activeResponderId);
-        params.setFailedResponderIds(openedState.failedResponderIds);
-        params.setRemainingSeconds(openedState.remainingSeconds);
-        params.setChooserPlayerId(openedState.chooserPlayerId);
+        actions.patchRuntimeState(createOpenRegularPatch(activeChooserPlayerId));
       }
 
-      params.setAnswerFeedback(null);
-      params.setView("question");
+      actions.setAnswerFeedback(null);
+      actions.setView("question");
     },
     [params, resetSpecialState, getNextAuctionTurn]
   );

@@ -10,18 +10,24 @@ type GetNextAuctionTurn = (currentPlayerId: string | null, passedIds: string[]) 
 type CloseCurrentQuestion = (question: RoundQuestion, nextChooserPlayerId: string | null) => void;
 
 export function applyCatTargetAction(params: UseRoundInteractionHandlersParams, playerId: string): void {
-  const next = reduceCatTargetSelection(params.questionPhase, playerId);
+  const next = reduceCatTargetSelection(params.modelState.runtimeState.questionPhase, playerId);
   if (!next) return;
-  params.setCatTargetPlayerId(next.catTargetPlayerId);
-  params.setQuestionPhase(next.nextPhase);
+  params.actions.patchSpecialState({ catTargetPlayerId: next.catTargetPlayerId });
+  params.actions.patchRuntimeState({ questionPhase: next.nextPhase });
 }
 
 export function applyCatStakeAction(params: UseRoundInteractionHandlersParams, stake: number): void {
-  const next = reduceCatStakeSelection(params.questionPhase, params.catTargetPlayerId, stake);
+  const next = reduceCatStakeSelection(
+    params.modelState.runtimeState.questionPhase,
+    params.modelState.specialState.catTargetPlayerId,
+    stake
+  );
   if (!next) return;
-  params.setCatStake(next.catStake);
-  params.setActiveResponderId(next.activeResponderId);
-  params.setQuestionPhase(next.nextPhase);
+  params.actions.patchSpecialState({ catStake: next.catStake });
+  params.actions.patchRuntimeState({
+    activeResponderId: next.activeResponderId,
+    questionPhase: next.nextPhase,
+  });
 }
 
 export function applyAuctionBidAction(
@@ -29,28 +35,32 @@ export function applyAuctionBidAction(
   bid: number,
   getNextAuctionTurn: GetNextAuctionTurn
 ): void {
-  if (!params.currentQuestion) return;
+  if (!params.modelState.currentQuestion) return;
   const next = reduceAuctionBid({
-    questionPhase: params.questionPhase,
-    currentQuestionPoints: params.currentQuestion.points,
-    auctionTurnPlayerId: params.auctionTurnPlayerId,
-    auctionResponderId: params.auctionResponderId,
-    auctionCurrentBid: params.auctionCurrentBid,
-    auctionPassedPlayerIds: params.auctionPassedPlayerIds,
-    players: params.players,
+    questionPhase: params.modelState.runtimeState.questionPhase,
+    currentQuestionPoints: params.modelState.currentQuestion.points,
+    auctionTurnPlayerId: params.modelState.specialState.auctionTurnPlayerId,
+    auctionResponderId: params.modelState.specialState.auctionResponderId,
+    auctionCurrentBid: params.modelState.specialState.auctionCurrentBid,
+    auctionPassedPlayerIds: params.modelState.specialState.auctionPassedPlayerIds,
+    players: params.modelState.players,
     bid,
     getNextAuctionTurn,
   });
   if (!next || !next.responderId) return;
-  params.setAuctionCurrentBid(next.bid);
-  params.setAuctionResponderId(next.responderId);
+  params.actions.patchSpecialState({
+    auctionCurrentBid: next.bid,
+    auctionResponderId: next.responderId,
+  });
   if (next.moveToAnswering) {
-    params.setQuestionPhase("auction_answering");
-    params.setActiveResponderId(next.responderId);
-    params.setAuctionTurnPlayerId(null);
+    params.actions.patchRuntimeState({
+      questionPhase: "auction_answering",
+      activeResponderId: next.responderId,
+    });
+    params.actions.patchSpecialState({ auctionTurnPlayerId: null });
     return;
   }
-  params.setAuctionTurnPlayerId(next.nextTurn ?? null);
+  params.actions.patchSpecialState({ auctionTurnPlayerId: next.nextTurn ?? null });
 }
 
 export function applyAuctionPassAction(
@@ -58,36 +68,45 @@ export function applyAuctionPassAction(
   getNextAuctionTurn: GetNextAuctionTurn,
   closeCurrentQuestion: CloseCurrentQuestion
 ): void {
-  if (!params.currentQuestion) return;
+  if (!params.modelState.currentQuestion) return;
   const next = reduceAuctionPass({
-    questionPhase: params.questionPhase,
-    currentQuestionPoints: params.currentQuestion.points,
-    auctionTurnPlayerId: params.auctionTurnPlayerId,
-    auctionResponderId: params.auctionResponderId,
-    auctionCurrentBid: params.auctionCurrentBid,
-    auctionPassedPlayerIds: params.auctionPassedPlayerIds,
-    players: params.players,
+    questionPhase: params.modelState.runtimeState.questionPhase,
+    currentQuestionPoints: params.modelState.currentQuestion.points,
+    auctionTurnPlayerId: params.modelState.specialState.auctionTurnPlayerId,
+    auctionResponderId: params.modelState.specialState.auctionResponderId,
+    auctionCurrentBid: params.modelState.specialState.auctionCurrentBid,
+    auctionPassedPlayerIds: params.modelState.specialState.auctionPassedPlayerIds,
+    players: params.modelState.players,
     getNextAuctionTurn,
   });
   if (!next) return;
-  params.setAuctionPassedPlayerIds(next.nextPassed);
+  params.actions.patchSpecialState({ auctionPassedPlayerIds: next.nextPassed });
   if (next.type === "answering_existing") {
-    params.setQuestionPhase("auction_answering");
-    params.setActiveResponderId(next.responderId);
-    params.setAuctionTurnPlayerId(null);
+    params.actions.patchRuntimeState({
+      questionPhase: "auction_answering",
+      activeResponderId: next.responderId,
+    });
+    params.actions.patchSpecialState({ auctionTurnPlayerId: null });
     return;
   }
   if (next.type === "answering_single") {
-    params.setAuctionResponderId(next.responderId);
-    params.setAuctionCurrentBid(next.bid);
-    params.setQuestionPhase("auction_answering");
-    params.setActiveResponderId(next.responderId);
-    params.setAuctionTurnPlayerId(null);
+    params.actions.patchSpecialState({
+      auctionResponderId: next.responderId,
+      auctionCurrentBid: next.bid,
+      auctionTurnPlayerId: null,
+    });
+    params.actions.patchRuntimeState({
+      questionPhase: "auction_answering",
+      activeResponderId: next.responderId,
+    });
     return;
   }
   if (next.type === "close") {
-    closeCurrentQuestion(params.currentQuestion, params.chooserPlayerId ?? params.defaultChooserPlayerId);
+    closeCurrentQuestion(
+      params.modelState.currentQuestion,
+      params.modelState.runtimeState.chooserPlayerId ?? params.defaultChooserPlayerId
+    );
     return;
   }
-  params.setAuctionTurnPlayerId(next.nextTurn ?? null);
+  params.actions.patchSpecialState({ auctionTurnPlayerId: next.nextTurn ?? null });
 }
