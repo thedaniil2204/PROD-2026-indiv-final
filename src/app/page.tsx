@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import Navbar from "@/components/ui/Navbar"; 
+import React, { Suspense } from "react";
+import Navbar from "@/components/ui/Navbar";
 import PlayerCard from "@/components/start/PlayerCard";
 import AddPlayerButton from "@/components/start/AddPlayerButton";
 import StartGameButton from "@/components/start/StartGameButton";
@@ -12,7 +12,7 @@ import {
   MIN_PLAYERS,
 } from "@/features/start/model/playerSetup";
 
-export default function StartPage() {
+function StartPageContent() {
   const {
     screen,
     players,
@@ -111,5 +111,43 @@ export default function StartPage() {
         )}
       </main>
     </div>
+  );
+}
+
+function StartPageFallback() {
+  return (
+    <div
+      className="min-h-screen flex flex-col items-center"
+      style={{ backgroundColor: "var(--color-page-background)" }}
+    >
+      <Navbar title="Подготовка игры" leftLabel="Твоя игра" showRightIcons />
+      <main
+        className="w-full flex flex-col items-center overflow-hidden"
+        style={{
+          maxWidth: "var(--content-max-width)",
+          minHeight: "var(--content-min-height)",
+          marginTop: "var(--content-margin)",
+          marginBottom: "var(--content-margin)",
+          marginLeft: "var(--content-margin)",
+          marginRight: "var(--content-margin)",
+          padding: "var(--content-margin)",
+          backgroundColor: "var(--color-background-dark)",
+          borderWidth: "var(--border-size)",
+          borderColor: "var(--color-border)",
+          borderRadius: "var(--radius-normal)",
+          borderStyle: "solid",
+        }}
+      >
+        <p className="text-white/80">Загрузка...</p>
+      </main>
+    </div>
+  );
+}
+
+export default function StartPage() {
+  return (
+    <Suspense fallback={<StartPageFallback />}>
+      <StartPageContent />
+    </Suspense>
   );
 }
