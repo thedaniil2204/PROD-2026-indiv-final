@@ -7,10 +7,7 @@ import useRoundQuestionTimerEffect from "@/features/round/model/effects/useRound
 import type { UseRoundRuntimeEffectsParams } from "@/features/round/model/effects/runtimeEffects.types";
 
 export default function useRoundRuntimeEffects(params: UseRoundRuntimeEffectsParams): void {
-  useRoundPlayersAutosaveEffect({
-    isHydrated: params.modelState.isHydrated,
-    players: params.modelState.players,
-  });
+  useRoundPlayersAutosaveEffect({ modelState: params.modelState });
   useRoundQuestionTimerEffect(params);
   useRoundBuzzHotkeysEffect(params);
   useRoundCloseDelayCleanupEffect({ closeDelayRef: params.closeDelayRef });
