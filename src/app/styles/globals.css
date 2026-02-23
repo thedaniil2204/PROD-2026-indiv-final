@@ -4,7 +4,7 @@
 
 
 body {
-  background: var(--color-background-light);
+  background: var(--color-page-background);
   color: var(--color-text);
 }
 
@@ -35,4 +35,34 @@ body {
 
 [class*="placeholder-white/50"]::placeholder {
   color: color-mix(in srgb, var(--color-text) 50%, transparent) !important;
+}
+
+/* --- Общие микро-взаимодействия --- */
+/* Кнопки: плавные переходы и лёгкое нажатие */
+button {
+  transition:
+    background-color var(--transition-duration-normal) ease,
+    border-color var(--transition-duration-normal) ease,
+    color var(--transition-duration-normal) ease,
+    opacity var(--transition-duration-normal) ease,
+    transform var(--transition-duration-fast) ease;
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Кнопки с классом .btn-hover-scale: лёгкое увеличение по ховеру (доска, основные действия) */
+.btn-hover-scale:hover:not(:disabled) {
+  transform: scale(1.02);
+}
+.btn-hover-scale:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Клетки доски: чуть больший scale и лёгкое приподнятие при наведении */
+.cell-hover-lift:hover:not(:disabled) {
+  transform: scale(1.06) translateY(-4px);
+}
+.cell-hover-lift:active:not(:disabled) {
+  transform: scale(0.98) translateY(0);
 }

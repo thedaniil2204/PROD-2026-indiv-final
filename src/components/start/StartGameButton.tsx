@@ -12,7 +12,7 @@ export default function StartGameButton({ onClick, disabled, children }: StartGa
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="w-full max-w-xs rounded-xl font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="w-full max-w-xs rounded-xl font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed btn-hover-scale"
       style={{
         paddingTop: "var(--btn-start-padding-y)",
         paddingBottom: "var(--btn-start-padding-y)",

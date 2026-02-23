@@ -54,6 +54,26 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
   const totalQuestions = round.topics.reduce((sum, topic) => sum + topic.questions.length, 0);
   const isRoundComplete = answeredCellKeys.length >= totalQuestions;
 
+  const questionTypeTitle =
+    view === "question" && currentQuestion
+      ? currentQuestion.type === "cat_in_bag"
+        ? "Кот в мешке"
+        : currentQuestion.type === "auction"
+          ? "Аукцион"
+          : "Обычный вопрос"
+      : null;
+
+  const navbarFeedback =
+    view === "question" && answerFeedback
+      ? answerFeedback === "correct"
+        ? { message: "Совершенно верно", color: "#00e676" }
+        : { message: "Не в этот раз", color: "#ff1f1f" }
+      : null;
+
+  const navbarTitle =
+    navbarFeedback?.message ?? questionTypeTitle ?? `РАУНД ${roundId}`;
+  const navbarTitleColor = navbarFeedback?.color;
+
   if (!isRoundValid) {
     return <div>Ошибка: данные раунда невалидны</div>;
   }
@@ -61,12 +81,13 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
   return (
     <div
       className="min-h-screen flex flex-col items-center"
-      style={{ backgroundColor: "var(--color-background-light)" }}
+      style={{ backgroundColor: "var(--color-page-background)" }}
     >
       <Navbar
-        title={`РАУНД ${roundId}`}
+        title={navbarTitle}
         leftLabel="Твоя игра"
         showRightIcons
+        titleColor={navbarTitleColor}
       />
       <div
         className="flex-1 w-full flex gap-4 min-h-0 overflow-hidden"

@@ -16,12 +16,22 @@ export default function FinalPage() {
   const { isDevMode } = useDevMode();
 
   if (!model.isHydrated) {
-    return <div className="min-h-screen" style={{ backgroundColor: "var(--color-background-light)" }} />;
+    return <div className="min-h-screen" style={{ backgroundColor: "var(--color-page-background)" }} />;
   }
 
+  const finalNavbarTitleByPhase: Record<string, string> = {
+    stake_intro: "Финал — Секретные ставки",
+    stake_turn: "Финал — Вопрос ставки",
+    answer_ready: "Финал — Готовность к ответу",
+    answering: "Финал — Вопрос",
+    reveal: "Финал — Ответы",
+    result: "Финал — Победитель",
+  };
+  const navbarTitle = finalNavbarTitleByPhase[model.phase] ?? "Финал";
+
   return (
-    <div className="min-h-screen flex flex-col items-center" style={{ backgroundColor: "var(--color-background-light)" }}>
-      <Navbar title="Финал" leftLabel="Твоя игра" showRightIcons />
+    <div className="min-h-screen flex flex-col items-center" style={{ backgroundColor: "var(--color-page-background)" }}>
+      <Navbar title={navbarTitle} leftLabel="Твоя игра" showRightIcons />
       <main
         className="w-full rounded-xl border-2 border-(--color-border)"
         style={{

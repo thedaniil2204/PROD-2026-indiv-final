@@ -52,7 +52,7 @@ export default function FinalQuestionView({
         <button
           type="button"
           onClick={onSubmit}
-          className="px-5 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors"
+          className="px-5 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors btn-hover-scale"
         >
           Ответить
         </button>

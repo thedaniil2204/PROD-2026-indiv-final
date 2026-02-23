@@ -64,7 +64,7 @@ export default function RightActionPanel({
                 key={player.id}
                 type="button"
                 onClick={() => onSelectCatTarget(player.id)}
-                className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+                className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent) hover:bg-(--color-accent)/20"
               >
                 {player.name}
               </button>
@@ -83,7 +83,7 @@ export default function RightActionPanel({
                 key={stake}
                 type="button"
                 onClick={() => onSelectCatStake(stake)}
-                className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+                className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent) hover:bg-(--color-accent)/20"
               >
                 {stake}
               </button>
@@ -119,14 +119,14 @@ export default function RightActionPanel({
                 onAuctionPlaceBid(bidValue);
                 setAuctionBidInput("");
               }}
-              className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+              className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent) hover:bg-(--color-accent)/20"
             >
               Сделать ставку
             </button>
             <button
               type="button"
               onClick={onAuctionPass}
-              className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent)"
+              className="px-3 py-1 rounded-lg border border-(--color-border) hover:border-(--color-accent) hover:bg-(--color-accent)/20"
             >
               Пас
             </button>

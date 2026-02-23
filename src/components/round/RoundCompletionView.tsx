@@ -46,7 +46,7 @@ export default function RoundCompletionView({ roundId, players, onContinue }: Ro
           <button
             type="button"
             onClick={onContinue}
-            className="px-6 py-3 rounded-xl border-2 border-(--color-border) bg-(--color-background-dark) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors"
+            className="px-6 py-3 rounded-xl border-2 border-(--color-border) bg-(--color-background-dark) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors btn-hover-scale"
           >
             {nextLabel}
           </button>

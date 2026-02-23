@@ -14,12 +14,12 @@ export default function FinalAnswerReadyView({ player, onReady }: FinalAnswerRea
       <div className="flex flex-col md:flex-row gap-4 items-center justify-center w-full mt-10">
         <FinalPlayerTile name={player.name} score={player.score} appearance={player.appearance} avatarSize={200} />
         <div className="rounded-xl bg-(--color-background-light) p-4 text-white/90 flex flex-col gap-3 justify-between max-w-xl w-full">
-          <p>Позовите отвечаюшего игрока и попросите остальных отвернуться.</p>
+          <p>Позовите отвечающего игрока и попросите остальных отвернуться.</p>
           <p>После нажатия кнопки откроется вопрос и запустится таймер на 60 секунд.</p>
           <button
             type="button"
             onClick={onReady}
-            className="self-center px-8 py-2 rounded-xl border-2 border-(--color-border) hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors"
+            className="self-center px-8 py-2 rounded-xl border-2 border-(--color-border) hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors btn-hover-scale"
           >
             Готов
           </button>

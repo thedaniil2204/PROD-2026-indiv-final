@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { finalQuestionData } from "@/lib/game/data/final";
 import { clearGameState, loadPlayers, savePlayers, type StoredRoundPlayer } from "@/lib/storage/gameStorage";
 import { clearFinalState, loadFinalState } from "@/lib/storage/finalStorage";
+import { clearStartDraftPlayers } from "@/lib/storage/startDraftStorage";
 import { FINAL_TIMER_SECONDS, mergeFinalScores } from "@/features/final/model/finalModelHelpers";
 import useFinalPersistence from "@/features/final/model/useFinalPersistence";
 import useFinalRuntimeEffects from "@/features/final/model/useFinalRuntimeEffects";
@@ -70,7 +71,8 @@ export default function useFinalPageModel() {
     restartGame: () => {
       clearFinalState();
       clearGameState();
-      router.push("/");
+      clearStartDraftPlayers();
+      router.push("/?skipResume=1");
     },
     devSetPhase: (phase: FinalPhase) => actions.setPhase(phase),
     devSetParticipantScore: (playerId: string, score: number) => {

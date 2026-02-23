@@ -38,7 +38,7 @@ export default function StartPage() {
     <div
       className="min-h-screen flex flex-col items-center"
       style={{
-        backgroundColor: "var(--color-background-light)",
+        backgroundColor: "var(--color-page-background)",
       }}
     >
       <Navbar

@@ -33,7 +33,7 @@ export default function DevFinalPanel({
   );
   const navButtons = useMemo(
     () => [
-      { label: "Старт", onClick: () => router.push("/") },
+      { label: "Старт", onClick: () => router.push("/?skipResume=1") },
       { label: "Раунд 1", onClick: () => router.push("/round/1/") },
       { label: "Раунд 2", onClick: () => router.push("/round/2/") },
     ],

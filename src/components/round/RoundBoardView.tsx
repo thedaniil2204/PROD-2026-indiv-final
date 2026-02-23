@@ -8,7 +8,7 @@ import { getCellKey } from "@/lib/game/generateRoundLayout";
 
 const CELL_BASE_CLASS = [
   "rounded-xl border-2 border-(--color-border) flex items-center justify-center",
-  "bg-(--color-background-dark) hover:border-(--color-accent)/50",
+  "bg-(--color-background-dark) hover:border-(--color-accent) hover:bg-(--color-accent)/20",
   "focus:outline-none focus:ring-2 focus:ring-(--color-accent) transition-colors",
 ].join(" ");
 
@@ -80,7 +80,7 @@ export default function RoundBoardView({
                   disabled={isAnswered}
                   onClick={() => onCellClick(topic.id, question.points)}
                   title={isDevMode ? devHint : undefined}
-                  className={`${CELL_BASE_CLASS} relative font-semibold ${isAnswered ? "opacity-40 cursor-not-allowed hover:border-(--color-border)" : ""}`}
+                  className={`${CELL_BASE_CLASS} relative font-semibold ${isAnswered ? "opacity-40 cursor-not-allowed hover:border-(--color-border) hover:bg-(--color-background-dark)" : "cell-hover-lift"}`}
                   style={{
                     color: "var(--color-text)",
                     fontSize: "var(--font-size-h6)",

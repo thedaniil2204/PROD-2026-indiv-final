@@ -98,7 +98,7 @@ export default function PlayerCard({
         <button
           type="button"
           onClick={onRemove}
-          className="mt-1 px-3 py-1 rounded-lg border border-(--color-border) text-white/85 hover:border-(--color-accent) hover:bg-white/5 transition-colors"
+          className="mt-1 px-3 py-1 rounded-lg border border-(--color-border) text-white/85 hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors btn-hover-scale"
           style={{ fontSize: "var(--card-input-font-size)" }}
           aria-label="Удалить игрока"
         >

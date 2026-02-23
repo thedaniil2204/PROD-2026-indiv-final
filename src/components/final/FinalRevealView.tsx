@@ -35,7 +35,7 @@ export default function FinalRevealView({ participants, correctAnswer, onContinu
         <button
           type="button"
           onClick={onContinue}
-          className="px-8 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors"
+          className="px-8 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors btn-hover-scale"
         >
           Показать победителя
         </button>

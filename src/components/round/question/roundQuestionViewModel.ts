@@ -71,10 +71,11 @@ export function buildRoundQuestionViewModel(params: ModelParams) {
       ? "border-[#ff1f1f]"
       : "border-[#d8c7ff]";
   const timerAriaLabel = isCorrectFeedback
-    ? "Ответ верный"
+    ? "Совершенно верно"
     : isIncorrectFeedback
-      ? "Ответ неверный"
+      ? "Не в этот раз"
       : "Таймер ответа";
+  const feedbackLabel = isCorrectFeedback ? "Совершенно верно" : isIncorrectFeedback ? "Не в этот раз" : null;
   const specialIconSrc = isAuctionFlow ? "/auction-icon.svg" : "/cat-in-bag-icon.svg";
   const devCorrectAnswer = specialAnswer ?? question?.answer ?? null;
 
@@ -96,6 +97,7 @@ export function buildRoundQuestionViewModel(params: ModelParams) {
     isIncorrectFeedback,
     timerBorderClass,
     timerAriaLabel,
+    feedbackLabel,
     specialIconSrc,
     devCorrectAnswer,
   };

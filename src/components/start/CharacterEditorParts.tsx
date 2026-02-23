@@ -4,7 +4,7 @@ import React from "react";
 const ACTION_BUTTON_CLASS = [
   "flex items-center justify-center rounded-full border-2 border-(--color-border)",
   "bg-(--color-background-dark) hover:border-(--color-accent) hover:bg-(--color-accent)/20",
-  "transition-colors focus:outline-none focus:ring-2 focus:ring-(--color-accent)",
+  "transition-colors focus:outline-none focus:ring-2 focus:ring-(--color-accent) btn-hover-scale",
 ].join(" ");
 
 type IconActionButtonProps = {
@@ -44,7 +44,7 @@ export function CharacterOption({ index, isSelected, onSelect }: CharacterOption
       onClick={() => onSelect(index)}
       className={[
         "flex items-center justify-center rounded-xl border-2 transition-colors",
-        "hover:border-(--color-accent)/50 focus:outline-none focus:ring-2 focus:ring-(--color-accent)",
+        "hover:border-(--color-accent) hover:bg-(--color-accent)/20 focus:outline-none focus:ring-2 focus:ring-(--color-accent) btn-hover-scale",
         isSelected
           ? "border-(--color-accent) bg-(--color-accent)/10"
           : "border-(--color-border) bg-(--color-background-dark)",

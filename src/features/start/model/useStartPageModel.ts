@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { clearGameState, savePlayers } from "@/lib/storage/gameStorage";
 import {
   clearStartDraftPlayers,
@@ -24,20 +24,31 @@ type SaveCharacterPayload = {
   appearance: CharacterAppearance;
 };
 
+const SKIP_RESUME_PARAM = "skipResume";
+
 export default function useStartPageModel() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [screen, setScreen] = useState<Screen>("start");
   const [editingPlayerIndex, setEditingPlayerIndex] = useState<number | null>(null);
   const [players, setPlayers] = useState<StartPlayer[]>(getInitialStartPlayers);
+  const hasRunResumeCheck = useRef(false);
 
   useEffect(() => {
     saveStartDraftPlayers(players);
   }, [players]);
 
   useEffect(() => {
+    if (hasRunResumeCheck.current) return;
+    hasRunResumeCheck.current = true;
+    const skipResume = searchParams.get(SKIP_RESUME_PARAM) === "1";
+    if (skipResume) {
+      router.replace("/");
+      return;
+    }
     const route = getResumeRoute();
     if (route) router.replace(route);
-  }, [router]);
+  }, [router, searchParams]);
   const updatePlayer = useCallback((index: number, patch: Partial<StartPlayer>) => {
     setPlayers((prev) => {
       const next = [...prev];

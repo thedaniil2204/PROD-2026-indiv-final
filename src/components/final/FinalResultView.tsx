@@ -47,7 +47,7 @@ export default function FinalResultView({ winner, allPlayers, onRestart }: Final
         <button
           type="button"
           onClick={onRestart}
-          className="px-10 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors"
+          className="px-10 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors btn-hover-scale"
         >
           Играть снова
         </button>

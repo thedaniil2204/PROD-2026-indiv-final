@@ -32,7 +32,7 @@ export default function FinalStakeIntroView({ topic, participants, onStart }: Fi
         <button
           type="button"
           onClick={onStart}
-          className="px-6 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors"
+          className="px-6 py-2 rounded-xl border-2 border-(--color-border) text-white hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors btn-hover-scale"
         >
           Далее
         </button>

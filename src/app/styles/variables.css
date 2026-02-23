@@ -1,12 +1,23 @@
 :root {
   --color-background-light: #161038;
   --color-background-dark: #090520;
+  --color-page-background: var(--color-background-light);
   --color-text: #E3CBFA;
   --color-border: #252525;
   --color-accent: #9232EB;
   --color-money: #DB9900;
   --color-true: #00D950;
   --color-false: #D90000;
+
+  /* Light theme  */
+
+  --color-light-background: #F3E5FF;
+  --color-light-section: #5D529B;
+  --color-light-section-second: #3B307C;
+  --color-light-border: #2F2376;
+  --color-light-accent: #A855F7;
+  
+
 
   --font-size-h1: 96px;
   --font-size-h2: 64px;
@@ -21,7 +32,6 @@
   --radius-nm-plus: 25px;
 
   --border-size: 2px;
-
 
   --content-max-width: 1200px;
   --content-margin: 24px;
@@ -39,7 +49,6 @@
   --btn-start-padding-x: 24px;
   --btn-start-font-size: 18px;
 
-
   --round-card-avatar-size: 100px;
   --round-card-padding: 8px;
   --round-card-input-font-size: 12px;
@@ -51,4 +60,17 @@
   --dev-panel-right: 12px;
   --dev-panel-bottom: 16px;
   --dev-panel-max-height: calc(100vh - 7rem);
+
+  /* Micro-interactions */
+  --transition-duration-fast: 150ms;
+  --transition-duration-normal: 200ms;
 }
+
+:root[data-theme="light"] {
+  --color-background-dark: var(--color-light-section);
+  --color-background-light: var(--color-light-section-second);
+  --color-page-background: var(--color-light-background);
+  --color-border: var(--color-light-border);
+  --color-accent: var(--color-light-accent);
+}
+

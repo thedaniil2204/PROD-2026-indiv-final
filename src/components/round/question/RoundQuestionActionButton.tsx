@@ -9,7 +9,7 @@ type RoundQuestionActionButtonProps = {
 const BUTTON_CLASS = [
   "px-6 py-3 rounded-xl border-2 border-(--color-border)",
   "bg-(--color-background-dark) hover:border-(--color-accent) hover:bg-(--color-accent)/20",
-  "focus:outline-none focus:ring-2 focus:ring-(--color-accent) transition-colors",
+  "focus:outline-none focus:ring-2 focus:ring-(--color-accent) transition-colors btn-hover-scale",
 ].join(" ");
 
 export default function RoundQuestionActionButton({
