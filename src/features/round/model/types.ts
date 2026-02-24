@@ -21,7 +21,7 @@ export const INITIAL_PLAYERS: RoundPlayer[] = [
 export type SpecialRoundState = {
   specialLabel: string | null;
   specialQuestion: string | null;
-  specialAnswer: string | null;
+  specialAnswer: string | string[] | null;
   catTargetPlayerId: string | null;
   catStake: number | null;
   auctionCurrentBid: number | null;

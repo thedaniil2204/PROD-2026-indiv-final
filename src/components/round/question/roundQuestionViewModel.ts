@@ -1,3 +1,4 @@
+import { getPrimaryAnswer } from "@/lib/game/answerCheck";
 import type { RoundQuestionViewProps } from "@/components/round/question/RoundQuestionView.types";
 
 type ModelParams = Pick<
@@ -77,7 +78,8 @@ export function buildRoundQuestionViewModel(params: ModelParams) {
       : "Таймер ответа";
   const feedbackLabel = isCorrectFeedback ? "Совершенно верно" : isIncorrectFeedback ? "Не в этот раз" : null;
   const specialIconSrc = isAuctionFlow ? "/auction-icon.svg" : "/cat-in-bag-icon.svg";
-  const devCorrectAnswer = specialAnswer ?? question?.answer ?? null;
+  const rawAnswer = specialAnswer ?? question?.answer ?? null;
+  const devCorrectAnswer = rawAnswer != null ? getPrimaryAnswer(rawAnswer) : null;
 
   return {
     activePlayerId,

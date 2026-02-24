@@ -2,6 +2,7 @@ import React from "react";
 import RoundPlayerCard from "@/components/round/RoundPlayerCard";
 import type { RoundTopic } from "@/types/game";
 import type { CharacterAppearance } from "@/types/character";
+import { getPrimaryAnswer } from "@/lib/game/answerCheck";
 import { getCellKey } from "@/lib/game/generateRoundLayout";
 
 
@@ -72,7 +73,7 @@ export default function RoundBoardView({
                   const isAnswered = answeredCellKeys.includes(getCellKey(topic.id, question.points));
                   const typeLabel =
                     question.type === "cat_in_bag" ? "Кот в мешке" : question.type === "auction" ? "Аукцион" : "Обычный";
-                  const devHint = `Тип: ${typeLabel}\nВопрос: ${question.question}\nОтвет: ${question.answer}`;
+                  const devHint = `Тип: ${typeLabel}\nВопрос: ${question.question}\nОтвет: ${getPrimaryAnswer(question.answer)}`;
                   return (
                 <button
                   key={question.id}

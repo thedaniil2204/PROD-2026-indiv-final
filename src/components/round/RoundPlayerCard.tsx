@@ -67,7 +67,7 @@ export default function RoundPlayerCard({
             transform: "translateY(2px)",
           }}
         >
-          {score}
+          {`${score}$`}
         </span>
       </div>
       <p

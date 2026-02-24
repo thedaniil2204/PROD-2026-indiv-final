@@ -1,3 +1,4 @@
+import { isAnswerCorrect } from "@/lib/game/answerCheck";
 import type { StoredRoundPlayer } from "@/lib/storage/gameStorage";
 import type { FinalParticipant } from "@/lib/storage/finalStorage";
 
@@ -23,17 +24,13 @@ export function parseStakeInput(value: string, maxStake: number): number | null 
   return parsed;
 }
 
-export function normalizeAnswer(value: string): string {
-  return value.trim().toLowerCase();
-}
-
 export function applyFinalAnswer(
   participant: FinalParticipant,
   answerValue: string,
-  correctAnswer: string
+  correctAnswer: string | string[]
 ): FinalParticipant {
   const stake = participant.stake ?? 0;
-  const isCorrect = normalizeAnswer(answerValue) === normalizeAnswer(correctAnswer);
+  const isCorrect = isAnswerCorrect(answerValue, correctAnswer);
   const delta = isCorrect ? stake : -stake;
   return {
     ...participant,

@@ -1,7 +1,7 @@
+import { normalizeAnswer } from "@/lib/game/answerCheck";
 import {
   applyFinalAnswer,
   mergeFinalScores,
-  normalizeAnswer,
   parseStakeInput,
   toFinalParticipants,
 } from "@/features/final/model/finalModelHelpers";

@@ -1,4 +1,4 @@
-import { normalizeAnswer } from "@/features/round/model/roundStateMachine";
+import { isAnswerCorrect } from "@/lib/game/answerCheck";
 import { reduceAuctionAnswer } from "@/features/round/model/machines/auctionMachine";
 import { reduceCatAnswer } from "@/features/round/model/machines/catInBagMachine";
 import { reduceRegularAnswer } from "@/features/round/model/machines/regularQuestionMachine";
@@ -86,7 +86,7 @@ export function applyRegularAnswer(
   });
   if (result.type === "ignore") return false;
   resolveAnswerWithDelay({
-    isCorrect: normalizeAnswer(value) === normalizeAnswer(modelState.currentQuestion.answer),
+    isCorrect: isAnswerCorrect(value, modelState.currentQuestion.answer),
     onAfterDelay: () => {
       if (result.type === "correct") {
         actions.setPlayers(result.players);

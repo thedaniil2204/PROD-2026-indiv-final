@@ -16,7 +16,7 @@ type UseRoundPersistenceParams = {
   specialState: {
     specialLabel: string | null;
     specialQuestion: string | null;
-    specialAnswer: string | null;
+    specialAnswer: string | string[] | null;
     catTargetPlayerId: string | null;
     catStake: number | null;
     auctionCurrentBid: number | null;

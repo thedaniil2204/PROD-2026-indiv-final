@@ -1,4 +1,4 @@
-import { normalizeAnswer } from "@/features/round/model/roundStateMachine";
+import { isAnswerCorrect } from "@/lib/game/answerCheck";
 import type { RoundPlayer } from "@/features/round/model/types";
 
 type AuctionBidContext = {
@@ -81,7 +81,7 @@ export function reduceAuctionAnswer(context: AuctionAnswerContext): {
   if (context.questionPhase !== "auction_answering") return null;
   if (!context.auctionCurrentBid || !context.auctionResponderId) return null;
   if (!context.activeResponderId || context.playerId !== context.activeResponderId) return null;
-  const isCorrect = normalizeAnswer(context.answerValue) === normalizeAnswer(context.expectedAnswer);
+  const isCorrect = isAnswerCorrect(context.answerValue, context.expectedAnswer);
   const delta = isCorrect ? context.auctionCurrentBid : -context.auctionCurrentBid;
   const players = context.players.map((player) =>
     player.id === context.playerId ? { ...player, score: player.score + delta } : player

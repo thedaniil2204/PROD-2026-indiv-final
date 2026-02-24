@@ -38,12 +38,10 @@ export function closeQuestionState(chooserPlayerId: string | null): QuestionRunt
   };
 }
 
-export function normalizeAnswer(value: string): string {
-  return value.trim().toLowerCase();
-}
+import { isAnswerCorrect } from "@/lib/game/answerCheck";
 
 export function getScoreDelta(question: RoundQuestion, answerValue: string): number {
-  const isCorrect = normalizeAnswer(answerValue) === normalizeAnswer(question.answer);
+  const isCorrect = isAnswerCorrect(answerValue, question.answer);
   return isCorrect ? question.points : -question.points;
 }
 

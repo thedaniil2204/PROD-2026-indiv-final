@@ -11,7 +11,8 @@ export type RoundQuestion = {
     topicId: number;
     points: number;
     question: string;
-    answer: string;
+    /** Один правильный ответ или массив допустимых вариантов (например, «Винсент Ван Гог» и «Ван Гог»). */
+    answer: string | string[];
     type: QuestionType;
 };
 
@@ -19,7 +20,7 @@ export type SpecialQuestionBankItem = {
     id: string;
     label: string;
     question: string;
-    answer: string;
+    answer: string | string[];
 };
 
 export type RoundTopic = {
@@ -57,7 +58,7 @@ export type RoundState = {
     chooserPlayerId: string | null
     specialLabel: string | null
     specialQuestion: string | null
-    specialAnswer: string | null
+    specialAnswer: string | string[] | null
     catTargetPlayerId: string | null
     catStake: number | null
     auctionCurrentBid: number | null

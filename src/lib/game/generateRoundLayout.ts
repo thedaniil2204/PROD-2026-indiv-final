@@ -1,3 +1,4 @@
+import { getPrimaryAnswer } from "@/lib/game/answerCheck";
 import {
   cloneRound,
   markSpecialQuestions,
@@ -50,7 +51,7 @@ export function isRoundDataValid(round: RoundData): boolean {
     const seenPoints = new Set<number>();
 
     for (const question of topic.questions) {
-      if (!question.question.trim() || !question.answer.trim()) return false;
+      if (!question.question.trim() || !getPrimaryAnswer(question.answer).trim()) return false;
       if (!allowedPoints.includes(question.points)) return false;
       if (seenPoints.has(question.points)) return false;
       seenPoints.add(question.points);

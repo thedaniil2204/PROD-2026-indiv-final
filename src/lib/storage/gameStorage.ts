@@ -56,6 +56,13 @@ function toNullableString(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
+function toNullableStringOrStringArray(value: unknown): string | string[] | null {
+  if (value == null) return null;
+  if (typeof value === "string") return value;
+  if (Array.isArray(value) && value.every((item) => typeof item === "string")) return value;
+  return null;
+}
+
 function toStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
@@ -102,7 +109,7 @@ export function loadRoundState(roundId: string): RoundState | null {
     chooserPlayerId: toNullableString(parsed.chooserPlayerId),
     specialLabel: toNullableString(parsed.specialLabel),
     specialQuestion: toNullableString(parsed.specialQuestion),
-    specialAnswer: toNullableString(parsed.specialAnswer),
+    specialAnswer: toNullableStringOrStringArray(parsed.specialAnswer),
     catTargetPlayerId: toNullableString(parsed.catTargetPlayerId),
     catStake: toNullableNonNegativeNumber(parsed.catStake),
     auctionCurrentBid: toNullableNonNegativeNumber(parsed.auctionCurrentBid),

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useReducer } from "react";
 import { useRouter } from "next/navigation";
+import { getPrimaryAnswer } from "@/lib/game/answerCheck";
 import { finalQuestionData } from "@/lib/game/data/final";
 import { clearGameState, loadPlayers, savePlayers, type StoredRoundPlayer } from "@/lib/storage/gameStorage";
 import { clearFinalState, loadFinalState } from "@/lib/storage/finalStorage";
@@ -55,7 +56,7 @@ export default function useFinalPageModel() {
     currentAnswerPlayer,
     questionTopic: finalQuestionData.topic,
     questionText: finalQuestionData.question,
-    correctAnswer: finalQuestionData.answer,
+    correctAnswer: getPrimaryAnswer(finalQuestionData.answer),
     remainingSeconds: modelState.remainingSeconds ?? FINAL_TIMER_SECONDS,
     stakeInput: modelState.stakeInput,
     answerInput: modelState.answerInput,

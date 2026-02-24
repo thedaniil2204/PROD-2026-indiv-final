@@ -1,4 +1,4 @@
-import { normalizeAnswer } from "@/features/round/model/roundStateMachine";
+import { isAnswerCorrect } from "@/lib/game/answerCheck";
 import type { RoundPlayer } from "@/features/round/model/types";
 
 export function reduceCatTargetSelection(phase: string, playerId: string): {
@@ -38,7 +38,7 @@ export function reduceCatAnswer(context: CatAnswerContext): {
   if (!context.catStake || !context.catTargetPlayerId) return null;
   if (!context.activeResponderId || context.playerId !== context.activeResponderId) return null;
 
-  const isCorrect = normalizeAnswer(context.answerValue) === normalizeAnswer(context.expectedAnswer);
+  const isCorrect = isAnswerCorrect(context.answerValue, context.expectedAnswer);
   const delta = isCorrect ? context.catStake : -context.catStake;
   const players = context.players.map((player) =>
     player.id === context.playerId ? { ...player, score: player.score + delta } : player
