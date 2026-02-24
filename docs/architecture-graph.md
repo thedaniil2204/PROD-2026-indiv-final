@@ -19,8 +19,8 @@ flowchart LR
   FinalPage -->|"router.push /?skipResume=1"| StartPage
 ```
 
-- **StartPage** (`src/app/page.tsx`) — при нажатии «Начать игру» в `useStartPageModel` вызывается `router.push("/round/1/")`.
-- **RoundPageClient** (`src/app/round/[roundId]/RoundPageClient.tsx`) — по кнопке «Далее» в `RoundCompletionView` выполняется переход на `/round/2/` или `/final/`.
+- **StartPage** (`src/app/page.tsx`) — при нажатии «Начать» (кнопка старта игры) в `useStartPageModel` вызывается `router.push("/round/1/")`.
+- **RoundPageClient** (`src/app/round/[roundId]/RoundPageClient.tsx`) — по кнопке «Перейти ко второму раунду» или «Перейти к финальному раунду» в `RoundCompletionView` выполняется переход на `/round/2/` или `/final/`.
 - **FinalPage** (`src/app/final/page.tsx`) — по кнопке «Играть снова» вызывается `restartGame` → очистка хранилища и `router.push("/?skipResume=1")`.
 
 ---

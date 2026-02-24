@@ -21,16 +21,16 @@
 
 **Базовый сценарий (основные фичи):**
 
-1. **Подготовка** — страница `/`: ввод имён и клавиш игроков (2–6), валидация, кнопка «Начать игру». Код: `src/app/page.tsx`, `src/features/start/`, `src/components/start/StartScreenSection.tsx`.
+1. **Подготовка** — страница `/`: ввод имён и клавиш игроков (2–6; по умолчанию 3 карточки, можно удалять до 2 или добавлять до 6), валидация, кнопка «Начать». Код: `src/app/page.tsx`, `src/features/start/`, `src/components/start/StartScreenSection.tsx`.
 2. **Раунд 1** — `/round/1/`: табло 6×5, клик по ячейке → вопрос. Код: `src/app/round/[roundId]/RoundPageClient.tsx`, `src/components/round/RoundBoardView.tsx`, `src/features/round/model/useRoundPageModel.ts`.
 3. **Вопрос** — таймер 30 с, захват ответа по клавише, ввод ответа, правильный/неправильный. Код: `src/components/round/RoundQuestionView.tsx`, `src/features/round/model/effects/useRoundBuzzHotkeysEffect.ts`, `src/features/round/model/roundStateMachine.ts`.
 4. **Кот в мешке / Аукцион** — при выборе соответствующей ячейки (в dev-mode на табло подсвечены CAT/AUC). Код: `src/features/round/model/machines/catInBagMachine.ts`, `src/features/round/model/machines/auctionMachine.ts`.
-5. **Раунд 2** — после завершения раунда 1 кнопка «Далее» ведёт на `/round/2/`, затем на финал.
+5. **Раунд 2** — после завершения раунда 1 кнопка «Перейти ко второму раунду» ведёт на `/round/2/`; по завершении раунда 2 кнопка «Перейти к финальному раунду» — на финал.
 6. **Финал** — `/final/`: только игроки с положительным счётом, секретные ставки, по очереди ответ с кнопкой «Готов», таймер 60 с. Код: `src/app/final/page.tsx`, `src/features/final/`, `src/components/final/`.
 
 **Хранилище и восстановление:** состояние игры в `localStorage` (ключи с префиксом `tvgame:v1:`). При открытии `/` проверяется наличие сохранённой игры — при наличии выполняется редирект на нужный экран (раунд 1/2 или финал). Код: `src/features/start/model/useStartPageModel.helpers.ts` (`getResumeRoute`), `src/lib/storage/gameStorage.ts`, `src/lib/storage/finalStorage.ts`.
 
-**Dev-mode:** переключатель в правом верхнем углу (иконка слайдера). Включает подсветку типов вопросов на табло (CAT/AUC), показ правильного ответа в режиме вопроса, панели для смены счёта и перехода по экранам.
+**Dev-mode:** переключатель в правом верхнем углу (иконка слайдера). Включает подсветку типов вопросов на табло (CAT/AUC), показ правильного ответа в режиме вопроса, панели для перехода по экранам (на подготовке — только навигация; на раунде и финале — ещё и смена счёта).
 
 ---
 
