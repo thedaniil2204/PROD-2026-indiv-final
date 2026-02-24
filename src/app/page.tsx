@@ -4,7 +4,9 @@ import React, { Suspense } from "react";
 import Navbar from "@/components/ui/Navbar";
 import CharacterEditorScreen from "@/components/start/CharacterEditorScreen";
 import StartScreenSection from "@/components/start/StartScreenSection";
+import DevStartPanel from "@/components/dev/DevStartPanel";
 import useStartPageModel from "@/features/start/model/useStartPageModel";
+import { useDevMode } from "@/features/dev/model/DevModeProvider";
 
 const MAIN_STYLE: React.CSSProperties = {
   maxWidth: "var(--content-max-width)",
@@ -22,6 +24,7 @@ const MAIN_STYLE: React.CSSProperties = {
 };
 
 function StartPageContent() {
+  const { isDevMode } = useDevMode();
   const {
     screen,
     players,
@@ -84,6 +87,7 @@ function StartPageContent() {
           />
         )}
       </main>
+      {isDevMode && <DevStartPanel />}
     </div>
   );
 }

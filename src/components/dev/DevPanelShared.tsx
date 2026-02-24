@@ -56,21 +56,25 @@ export default function DevPanelShared({
       </div>
       <div className="flex flex-col gap-2">
         {scoreRows.map((player) => (
-          <div key={player.id} className="flex items-center gap-1.5">
-            <span className="w-12 truncate text-xs">{player.name}</span>
-            <input
-              type="number"
-              value={drafts[player.id] ?? String(player.score)}
-              onChange={(event) => onDraftChange(player.id, event.target.value)}
-              className="w-16 rounded border border-(--color-border) bg-(--color-background-light) px-2 py-1 text-xs text-white"
-            />
-            <button
-              type="button"
-              className={BUTTON_CLASS}
-              onClick={() => onApplyScore(player.id, Number(drafts[player.id] ?? player.score))}
-            >
-              Применить
-            </button>
+          <div key={player.id} className="flex flex-col gap-1">
+            <span className="text-xs wrap-break-word" title={player.name}>
+              {player.name}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                value={drafts[player.id] ?? String(player.score)}
+                onChange={(event) => onDraftChange(player.id, event.target.value)}
+                className="w-16 rounded border border-(--color-border) bg-(--color-background-light) px-2 py-1 text-xs text-white"
+              />
+              <button
+                type="button"
+                className={BUTTON_CLASS}
+                onClick={() => onApplyScore(player.id, Number(drafts[player.id] ?? player.score))}
+              >
+                Применить
+              </button>
+            </div>
           </div>
         ))}
       </div>

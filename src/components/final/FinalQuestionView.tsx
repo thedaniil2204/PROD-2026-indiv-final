@@ -8,6 +8,8 @@ type FinalQuestionViewProps = {
   answerInput: string;
   onAnswerInputChange: (value: string) => void;
   onSubmit: () => void;
+  /** Показывается только в dev mode */
+  devCorrectAnswer?: string;
 };
 
 export default function FinalQuestionView({
@@ -18,6 +20,7 @@ export default function FinalQuestionView({
   answerInput,
   onAnswerInputChange,
   onSubmit,
+  devCorrectAnswer,
 }: FinalQuestionViewProps) {
   if (!player) return null;
   const minutes = Math.floor(remainingSeconds / 60);
@@ -26,6 +29,18 @@ export default function FinalQuestionView({
   return (
     <section className="w-full max-w-5xl mx-auto px-2 py-2">
       <h2 className="text-center text-white mb-1">Финальный вопрос</h2>
+      {devCorrectAnswer != null && (
+        <p
+          className="text-center mb-2 rounded px-3 py-1.5 text-sm"
+          style={{
+            backgroundColor: "var(--color-accent)",
+            color: "var(--color-background-dark)",
+          }}
+          title="Ответ (dev)"
+        >
+          Ответ (dev): {devCorrectAnswer}
+        </p>
+      )}
       <p className="text-center text-white/80 mb-4">Отвечает: {player.name}</p>
       <div className="flex justify-center mb-4">
         <div

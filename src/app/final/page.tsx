@@ -70,6 +70,7 @@ export default function FinalPage() {
             answerInput={model.answerInput}
             onAnswerInputChange={model.setAnswerInput}
             onSubmit={model.submitCurrentAnswer}
+            devCorrectAnswer={isDevMode ? model.correctAnswer : undefined}
           />
         ) : model.phase === "reveal" ? (
           <FinalRevealView
