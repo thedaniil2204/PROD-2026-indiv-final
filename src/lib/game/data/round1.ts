@@ -115,5 +115,3 @@ export const round1Data: RoundData = {
   roundId: "1",
   topics: buildTopicsFromSeeds(round1Seeds),
 };
-
-export { ROUND1_POINTS };

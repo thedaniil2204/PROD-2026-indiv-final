@@ -1,11 +1,3 @@
-export type Player = {
-    name: string;
-    key: string;
-    characterIndex?: number;
-    score: number;
-    id: string;
-};
-
 export type RoundQuestion = {
     id: number;
     topicId: number;
@@ -70,4 +62,3 @@ export type RoundState = {
 };
 
 export type QuestionType = "regular" | "cat_in_bag" | "auction"
-export type TopicType = "regular" | "special"

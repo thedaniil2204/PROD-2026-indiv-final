@@ -140,5 +140,3 @@ export function createFinalModelActions(dispatch: Dispatch<FinalModelAction>) {
       dispatch({ type: "dev_set_participant_score", playerId, score }),
   };
 }
-
-export type FinalModelActions = ReturnType<typeof createFinalModelActions>;

@@ -26,10 +26,6 @@ export function getCellKey(topicId: number, points: number): RoundCellKey {
   return `${topicId}:${points}`;
 }
 
-export function isCellAnswered(answeredCellKeys: RoundCellKey[], topicId: number, points: number): boolean {
-  return answeredCellKeys.includes(getCellKey(topicId, points));
-}
-
 export function findQuestionByCell(
   topics: RoundTopic[],
   topicId: number,

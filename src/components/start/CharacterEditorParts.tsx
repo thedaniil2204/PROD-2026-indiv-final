@@ -31,27 +31,3 @@ export function IconActionButton({ label, onClick, children }: IconActionButtonP
   );
 }
 
-type CharacterOptionProps = {
-  index: number;
-  isSelected: boolean;
-  onSelect: (index: number) => void;
-};
-
-export function CharacterOption({ index, isSelected, onSelect }: CharacterOptionProps) {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(index)}
-      className={[
-        "flex items-center justify-center rounded-xl border-2 transition-colors",
-        "hover:border-(--color-accent) hover:bg-(--color-accent)/20 focus:outline-none focus:ring-2 focus:ring-(--color-accent) btn-hover-scale",
-        isSelected
-          ? "border-(--color-accent) bg-(--color-accent)/10"
-          : "border-(--color-border) bg-(--color-background-dark)",
-      ].join(" ")}
-      aria-label={`Персонаж ${index + 1}`}
-      aria-pressed={isSelected}
-    >
-    </button>
-  );
-}
