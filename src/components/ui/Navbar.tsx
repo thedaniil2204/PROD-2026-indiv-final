@@ -57,6 +57,7 @@ export default function Navbar({ title, leftLabel, showRightIcons, titleColor }:
       }}
     >
       <nav
+        data-onboarding="navbar"
         className="flex items-center justify-between w-full px-6 py-4 border-b border-(--color-border)"
         aria-label="Навигация"
         style={{
