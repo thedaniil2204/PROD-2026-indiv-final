@@ -15,6 +15,7 @@ export type StartPlayer = {
 export const INITIAL_PLAYERS: StartPlayer[] = [
   { name: "", key: "", avatarSource: { type: "preset", presetIndex: 0 }, cardCustomization: DEFAULT_CARD_CUSTOMIZATION },
   { name: "", key: "", avatarSource: { type: "preset", presetIndex: 0 }, cardCustomization: DEFAULT_CARD_CUSTOMIZATION },
+  { name: "", key: "", avatarSource: { type: "preset", presetIndex: 0 }, cardCustomization: DEFAULT_CARD_CUSTOMIZATION },
 ];
 
 export const MIN_PLAYERS = 2;
