@@ -2,6 +2,15 @@ export type HairStyle = "short" | "long" | "ponytail" | "mohawk";
 export type OutfitStyle = "hoodie" | "jacket" | "armor" | "shirt";
 export type AccessoryType = "none" | "glasses" | "earring";
 
+/** Цвета фона круга у редактированного аватара (SVG): разные цвета для выбора. */
+export const AVATAR_BACKGROUND_COLORS = [
+  "#2d1f4e", /* фиолетовый */
+  "#4a2c2c", /* красный/бордовый */
+  "#1e3d2e", /* зелёный */
+  "#1e2d4a", /* синий */
+  "#4a4a1e", /* жёлтый/оливковый */
+];
+
 export type CharacterAppearance = {
   skinTone: string;
   hairColor: string;
@@ -9,6 +18,52 @@ export type CharacterAppearance = {
   hairStyle: HairStyle;
   outfitStyle: OutfitStyle;
   accessory: AccessoryType;
+  /** Цвет фона круга у аватара (только для type: "editor"). */
+  avatarBackgroundColor?: string;
+};
+
+/** Источник аватара: пресет, загруженное фото или персонаж из редактора. */
+export type AvatarSource =
+  | { type: "preset"; presetIndex: number }
+  | { type: "custom"; dataUrl: string }
+  | { type: "editor"; appearance: CharacterAppearance };
+
+export type AvatarFrameStyle = "default" | "round" | "double";
+export type CardBackgroundStyle = "default" | "dark" | "accent" | "gradient1";
+
+/** Настройки карточки: рамка аватара и фон. */
+export type CardCustomization = {
+  avatarFrame: AvatarFrameStyle;
+  cardBackground: CardBackgroundStyle;
+};
+
+export const AVATAR_FRAME_OPTIONS: AvatarFrameStyle[] = ["default", "round", "double"];
+export const CARD_BACKGROUND_OPTIONS: CardBackgroundStyle[] = ["default", "dark", "accent", "gradient1"];
+
+export const AVATAR_FRAME_LABELS: Record<AvatarFrameStyle, string> = {
+  default: "Обычная",
+  round: "Круглая",
+  double: "Двойная",
+};
+
+export const CARD_BACKGROUND_LABELS: Record<CardBackgroundStyle, string> = {
+  default: "Светлый",
+  dark: "Тёмный",
+  accent: "Акцент",
+  gradient1: "Градиент",
+};
+
+export const DEFAULT_CARD_CUSTOMIZATION: CardCustomization = {
+  avatarFrame: "default",
+  cardBackground: "dark",
+};
+
+/** CSS-классы для фона карточки игрока (см. globals.css). */
+export const CARD_BACKGROUND_CLASSES: Record<CardBackgroundStyle, string> = {
+  default: "card-bg-default",
+  dark: "card-bg-dark",
+  accent: "card-bg-accent",
+  gradient1: "card-bg-gradient1",
 };
 
 export const SKIN_TONES = [
@@ -68,5 +123,6 @@ export const DEFAULT_APPEARANCE: CharacterAppearance = {
   hairStyle: "short",
   outfitStyle: "hoodie",
   accessory: "none",
+  avatarBackgroundColor: AVATAR_BACKGROUND_COLORS[0],
 };
 

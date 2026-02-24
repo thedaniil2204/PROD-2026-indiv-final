@@ -9,6 +9,14 @@ import {
 import type { RoundQuestion } from "@/types/game";
 import type { UseRoundInteractionHandlersParams } from "@/features/round/model/roundInteraction.types";
 
+/** Ожидаемый ответ: из спец-вопроса или из текущего вопроса (один или несколько вариантов). */
+function getExpectedAnswer(
+  specialAnswer: string | string[] | null,
+  questionAnswer: string | string[]
+): string | string[] {
+  return specialAnswer ?? questionAnswer;
+}
+
 type UseRoundSubmitAnswerHandlerParams = {
   params: UseRoundInteractionHandlersParams;
   closeCurrentQuestion: (question: RoundQuestion, nextChooserPlayerId: string | null) => void;
@@ -24,7 +32,7 @@ export default function useRoundSubmitAnswerHandler({
     (value: string, playerId: string) => {
       const { currentQuestion, specialState } = params.modelState;
       if (!currentQuestion) return;
-      const expectedAnswer = specialState.specialAnswer ?? currentQuestion.answer;
+      const expectedAnswer = getExpectedAnswer(specialState.specialAnswer, currentQuestion.answer);
       const handledByCat = applyCatAnswer(
         params,
         value,

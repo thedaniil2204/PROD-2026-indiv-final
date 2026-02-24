@@ -66,3 +66,17 @@ button:active:not(:disabled) {
 .cell-hover-lift:active:not(:disabled) {
   transform: scale(0.98) translateY(0);
 }
+
+/* Фоны карточек игроков: фиксированные цвета, не зависят от темы приложения. */
+.card-bg-default {
+  background-color: var(--card-bg-light);
+}
+.card-bg-dark {
+  background-color: var(--card-bg-dark);
+}
+.card-bg-accent {
+  background-color: var(--card-bg-accent);
+}
+.card-bg-gradient1 {
+  background: linear-gradient(135deg, var(--card-bg-gradient-start) 0%, var(--card-bg-gradient-end) 100%);
+}

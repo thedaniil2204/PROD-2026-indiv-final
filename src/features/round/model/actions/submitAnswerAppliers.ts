@@ -8,11 +8,14 @@ import type { RoundQuestion } from "@/types/game";
 type CloseCurrentQuestion = (question: RoundQuestion, nextChooserPlayerId: string | null) => void;
 type ResolveAnswerWithDelay = (options: { isCorrect: boolean; onAfterDelay: () => void }) => void;
 
+/** Совпадает с RoundQuestion.answer и specialState.specialAnswer (один или несколько вариантов ответа). */
+export type ExpectedAnswerType = RoundQuestion["answer"];
+
 export function applyCatAnswer(
   params: UseRoundInteractionHandlersParams,
   value: string,
   playerId: string,
-  expectedAnswer: string,
+  expectedAnswer: ExpectedAnswerType,
   closeCurrentQuestion: CloseCurrentQuestion,
   resolveAnswerWithDelay: ResolveAnswerWithDelay
 ): boolean {
@@ -40,7 +43,7 @@ export function applyAuctionAnswer(
   params: UseRoundInteractionHandlersParams,
   value: string,
   playerId: string,
-  expectedAnswer: string,
+  expectedAnswer: ExpectedAnswerType,
   closeCurrentQuestion: CloseCurrentQuestion,
   resolveAnswerWithDelay: ResolveAnswerWithDelay
 ): boolean {

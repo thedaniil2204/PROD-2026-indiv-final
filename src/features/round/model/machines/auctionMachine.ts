@@ -69,7 +69,7 @@ type AuctionAnswerContext = {
   activeResponderId: string | null;
   playerId: string;
   answerValue: string;
-  expectedAnswer: string;
+  expectedAnswer: string | string[];
   players: RoundPlayer[];
 };
 

@@ -1,4 +1,4 @@
-import type { CharacterAppearance } from "@/types/character";
+import type { AvatarSource, CardCustomization, CharacterAppearance } from "@/types/character";
 import type { QuestionRuntimeState } from "@/features/round/model/roundStateMachine";
 
 export type View = "board" | "question";
@@ -10,6 +10,8 @@ export type RoundPlayer = {
   characterIndex?: number;
   appearance?: CharacterAppearance;
   score: number;
+  avatarSource?: AvatarSource;
+  cardCustomization?: CardCustomization;
 };
 
 export const INITIAL_PLAYERS: RoundPlayer[] = [

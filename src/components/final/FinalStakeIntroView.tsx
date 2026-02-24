@@ -19,7 +19,8 @@ export default function FinalStakeIntroView({ topic, participants, onStart }: Fi
               key={player.id}
               name={player.name}
               score={player.score}
-              appearance={player.appearance}
+              avatarSource={player.avatarSource}
+              cardCustomization={player.cardCustomization}
               avatarSize={216}
               maxWidth={280}
             />

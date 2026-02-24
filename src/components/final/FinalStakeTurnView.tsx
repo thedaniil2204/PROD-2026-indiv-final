@@ -20,7 +20,7 @@ export default function FinalStakeTurnView({
       <h2 className="text-center text-white mb-2" style={{ fontSize: "var(--font-size-h4)" }}>Секретная ставка</h2>
       <p className="text-center text-white/80 mb-4">Отвечает: {player.name}</p>
       <div className="flex flex-col md:flex-row gap-4 items-center justify-center w-full mt-4">
-        <FinalPlayerTile name={player.name} score={player.score} appearance={player.appearance} avatarSize={200} />
+        <FinalPlayerTile name={player.name} score={player.score} avatarSource={player.avatarSource} cardCustomization={player.cardCustomization} avatarSize={200} />
         <div className="rounded-xl bg-(--color-background-light) p-4 text-white/90 flex flex-col gap-3 justify-between max-w-xl w-full">
           <p>Остальным игрокам просьба отвернуться или выйти из комнаты.</p>
           <p>Введите ставку от 1 до {player.score}.</p>

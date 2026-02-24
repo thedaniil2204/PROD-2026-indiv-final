@@ -1,10 +1,11 @@
-import CharacterPreview from "@/components/start/CharacterPreview";
-import { DEFAULT_APPEARANCE, type CharacterAppearance } from "@/types/character";
+import PlayerAvatar from "@/components/start/PlayerAvatar";
+import { CARD_BACKGROUND_CLASSES, type AvatarSource, type CardCustomization } from "@/types/character";
 
 type FinalPlayerTileProps = {
   name: string;
   score: number;
-  appearance?: CharacterAppearance;
+  avatarSource?: AvatarSource | null;
+  cardCustomization?: CardCustomization | null;
   borderColor?: string;
   footerText?: string;
   /** Размер превью персонажа (по умолчанию 92) */
@@ -16,15 +17,19 @@ type FinalPlayerTileProps = {
 export default function FinalPlayerTile({
   name,
   score,
-  appearance,
+  avatarSource,
+  cardCustomization,
   borderColor = "var(--color-border)",
   footerText,
   avatarSize = 92,
   maxWidth = 260,
 }: FinalPlayerTileProps) {
+  const bgClass = cardCustomization ? CARD_BACKGROUND_CLASSES[cardCustomization.cardBackground] : "card-bg-dark";
+  const avatarFrame = cardCustomization?.avatarFrame ?? "default";
+
   return (
     <article
-      className="rounded-xl bg-(--color-background-light) p-3"
+      className={`rounded-xl p-3 ${bgClass}`}
       style={{
         borderWidth: 2,
         borderColor,
@@ -35,8 +40,8 @@ export default function FinalPlayerTile({
         marginRight: "auto",
       }}
     >
-      <div className="rounded-lg border-2 border-(--color-border) overflow-hidden flex justify-center py-2">
-        <CharacterPreview appearance={appearance ?? DEFAULT_APPEARANCE} size={avatarSize} />
+      <div className="flex justify-center py-2">
+        <PlayerAvatar avatarSource={avatarSource} size={avatarSize} avatarFrame={avatarFrame} />
       </div>
       <div className="mt-2 flex items-center justify-between">
         <span className="text-white/90">{name}</span>

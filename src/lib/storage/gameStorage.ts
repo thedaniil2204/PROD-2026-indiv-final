@@ -1,5 +1,6 @@
 import type { QuestionPhase, RoundCellKey, RoundState } from "@/types/game";
-import type { CharacterAppearance } from "@/types/character";
+import type { AvatarSource, CardCustomization, CharacterAppearance } from "@/types/character";
+import { AVATAR_FRAME_OPTIONS, DEFAULT_APPEARANCE, DEFAULT_CARD_CUSTOMIZATION } from "@/types/character";
 
 export type StoredRoundPlayer = {
   id: string;
@@ -8,7 +9,28 @@ export type StoredRoundPlayer = {
   characterIndex?: number;
   appearance?: CharacterAppearance;
   score: number;
+  /** Источник аватара (пресет / загрузка / редактор). При отсутствии восстанавливается из appearance. */
+  avatarSource?: AvatarSource;
+  /** Рамка аватара и фон карточки. */
+  cardCustomization?: CardCustomization;
 };
+
+function normalizeStoredPlayer(raw: StoredRoundPlayer): StoredRoundPlayer {
+  const appearance = raw.appearance ?? DEFAULT_APPEARANCE;
+  const avatarSource: AvatarSource =
+    raw.avatarSource ?? { type: "editor", appearance };
+  const rawCard = raw.cardCustomization ?? DEFAULT_CARD_CUSTOMIZATION;
+  const avatarFrame = AVATAR_FRAME_OPTIONS.includes(rawCard.avatarFrame as "default" | "round" | "double")
+    ? rawCard.avatarFrame
+    : "default";
+  const cardCustomization: CardCustomization = { ...rawCard, avatarFrame };
+  return {
+    ...raw,
+    appearance,
+    avatarSource,
+    cardCustomization,
+  };
+}
 
 const STORAGE_PREFIX = "tvgame:v1";
 const PLAYERS_KEY = `${STORAGE_PREFIX}:players`;
@@ -80,7 +102,9 @@ export function savePlayers(players: StoredRoundPlayer[]): void {
 
 export function loadPlayers(): StoredRoundPlayer[] | null {
   if (!canUseStorage()) return null;
-  return safeParse<StoredRoundPlayer[]>(window.localStorage.getItem(PLAYERS_KEY));
+  const parsed = safeParse<StoredRoundPlayer[]>(window.localStorage.getItem(PLAYERS_KEY));
+  if (!parsed || !Array.isArray(parsed)) return null;
+  return parsed.map(normalizeStoredPlayer);
 }
 
 export function saveRoundState(roundId: string, state: RoundState): void {

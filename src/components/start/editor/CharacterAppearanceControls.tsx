@@ -2,6 +2,7 @@ import React from "react";
 import {
   ACCESSORY_LABELS,
   ACCESSORY_OPTIONS,
+  AVATAR_BACKGROUND_COLORS,
   HAIR_COLORS,
   HAIR_STYLE_LABELS,
   HAIR_STYLE_OPTIONS,
@@ -126,6 +127,24 @@ export default function CharacterAppearanceControls({
               />
             ))}
           </div>
+        </div>
+      </div>
+
+      <div className="w-full max-w-[600px] mx-auto mb-4 flex flex-col gap-2">
+        <p className="text-white/90" style={{ fontSize: "var(--card-input-font-size)" }}>
+          Фон аватара
+        </p>
+        <div className="flex gap-2 flex-wrap">
+          {AVATAR_BACKGROUND_COLORS.map((color) => (
+            <button
+              key={color}
+              type="button"
+              onClick={() => onChange({ ...appearance, avatarBackgroundColor: color })}
+              className={`w-8 h-8 rounded-full border-2 ${(appearance.avatarBackgroundColor ?? AVATAR_BACKGROUND_COLORS[0]) === color ? "border-(--color-accent)" : "border-(--color-border)"}`}
+              style={{ backgroundColor: color }}
+              aria-label={`Фон аватара ${color}`}
+            />
+          ))}
         </div>
       </div>
     </>

@@ -1,7 +1,7 @@
 import React from "react";
 import RoundPlayerCard from "@/components/round/RoundPlayerCard";
 import type { RoundTopic } from "@/types/game";
-import type { CharacterAppearance } from "@/types/character";
+import type { AvatarSource, CardCustomization } from "@/types/character";
 import { getPrimaryAnswer } from "@/lib/game/answerCheck";
 import { getCellKey } from "@/lib/game/generateRoundLayout";
 
@@ -26,7 +26,8 @@ type RoundBoardViewProps = {
     name: string;
     key?: string;
     score: number;
-    appearance?: CharacterAppearance;
+    avatarSource?: AvatarSource | null;
+    cardCustomization?: CardCustomization | null;
   }>;
 };
 
@@ -120,7 +121,8 @@ export default function RoundBoardView({
             score={player.score.toString()}
             keyLabel={player.key}
             isChooser={chooserPlayerId === player.id}
-            appearance={player.appearance}
+            avatarSource={player.avatarSource}
+            cardCustomization={player.cardCustomization}
           />
         ))}
       </aside>

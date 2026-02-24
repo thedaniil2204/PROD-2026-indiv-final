@@ -17,11 +17,10 @@ export const CARD_CLASS = [
   "hover:border-(--color-accent) hover:bg-(--color-accent)/20 cursor-default",
 ].join(" ");
 
+/** Без своей рамки — рамка задаётся только у PlayerAvatar, чтобы не было двойной рамки. */
 export const AVATAR_BUTTON_CLASS = [
-  "rounded-lg border-2 border-(--color-border)",
-  "flex items-center justify-center cursor-pointer",
-  "hover:border-(--color-accent) hover:bg-(--color-accent)/20 transition-colors",
-  "focus:outline-none focus:ring-2 focus:ring-(--color-accent) shrink-0",
+  "rounded-lg flex items-center justify-center cursor-pointer overflow-hidden",
+  "hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-(--color-accent) shrink-0",
 ].join(" ");
 
 export const INPUT_BASE_CLASS = [

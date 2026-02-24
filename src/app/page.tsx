@@ -24,6 +24,7 @@ function StartPageContent() {
     handleProfileClick,
     handleBackFromEditor,
     handleSaveCharacter,
+    handlePresetSelect,
     handleStart,
     handleAddPlayer,
     handleRemovePlayer,
@@ -77,9 +78,11 @@ function StartPageContent() {
                   onNameChange={(value) => handleNameChange(index, value)}
                   onKeyChange={(key) => handleKeyChange(index, key)}
                   onProfileClick={() => handleProfileClick(index)}
+                  onPresetSelect={(presetIndex) => handlePresetSelect(index, presetIndex)}
                   onRemove={() => handleRemovePlayer(index)}
                   canRemove={players.length > MIN_PLAYERS}
-                  appearance={player.appearance}
+                  avatarSource={player.avatarSource}
+                  cardCustomization={player.cardCustomization}
                 />
               ))}
             </div>
@@ -105,6 +108,8 @@ function StartPageContent() {
             playerName={players[editingPlayerIndex]?.name ?? ""}
             initialCharacterIndex={players[editingPlayerIndex]?.characterIndex ?? 0}
             initialAppearance={players[editingPlayerIndex]?.appearance}
+            initialAvatarSource={players[editingPlayerIndex]?.avatarSource}
+            initialCardCustomization={players[editingPlayerIndex]?.cardCustomization}
             onBack={handleBackFromEditor}
             onSave={(data) => handleSaveCharacter(editingPlayerIndex, data)}
           />

@@ -16,7 +16,8 @@ export default function FinalRevealView({ participants, correctAnswer, onContinu
             <FinalPlayerTile
               name={player.name}
               score={player.finalScore}
-              appearance={player.appearance}
+              avatarSource={player.avatarSource}
+              cardCustomization={player.cardCustomization}
               borderColor={player.isCorrect ? "#00d084" : "#ff3b5c"}
               footerText={`${player.isCorrect ? "+" : "-"} ставка ${player.stake ?? 0}$`}
               avatarSize={200}

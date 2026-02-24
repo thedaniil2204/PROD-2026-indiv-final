@@ -7,7 +7,7 @@ import {
   clearStartDraftPlayers,
   saveStartDraftPlayers,
 } from "@/lib/storage/startDraftStorage";
-import type { CharacterAppearance } from "@/types/character";
+import type { AvatarSource, CardCustomization, CharacterAppearance } from "@/types/character";
 import {
   buildPreparedPlayers,
   MAX_PLAYERS,
@@ -16,12 +16,15 @@ import {
   type StartPlayer,
   validateStartPlayers,
 } from "@/features/start/model/playerSetup";
+import { DEFAULT_CARD_CUSTOMIZATION } from "@/types/character";
 import { getInitialStartPlayers, getResumeRoute } from "@/features/start/model/useStartPageModel.helpers";
 
 type SaveCharacterPayload = {
   name: string;
   characterIndex: number;
   appearance: CharacterAppearance;
+  avatarSource: AvatarSource;
+  cardCustomization: CardCustomization;
 };
 
 const SKIP_RESUME_PARAM = "skipResume";
@@ -80,10 +83,19 @@ export default function useStartPageModel() {
       name: data.name,
       characterIndex: data.characterIndex,
       appearance: data.appearance,
+      avatarSource: data.avatarSource,
+      cardCustomization: data.cardCustomization,
     });
     setScreen("start");
     setEditingPlayerIndex(null);
   }, [updatePlayer]);
+
+  const handlePresetSelect = useCallback(
+    (playerIndex: number, presetIndex: number) => {
+      updatePlayer(playerIndex, { avatarSource: { type: "preset", presetIndex } });
+    },
+    [updatePlayer]
+  );
 
   const handleStart = useCallback(() => {
     const preparedPlayers = buildPreparedPlayers(players);
@@ -96,7 +108,15 @@ export default function useStartPageModel() {
   const handleAddPlayer = useCallback(() => {
     setPlayers((prev) => {
       if (prev.length >= MAX_PLAYERS) return prev;
-      return [...prev, { name: "", key: "" }];
+      return [
+        ...prev,
+        {
+          name: "",
+          key: "",
+          avatarSource: { type: "preset" as const, presetIndex: 0 },
+          cardCustomization: DEFAULT_CARD_CUSTOMIZATION,
+        },
+      ];
     });
   }, []);
 
@@ -129,6 +149,7 @@ export default function useStartPageModel() {
     handleProfileClick,
     handleBackFromEditor,
     handleSaveCharacter,
+    handlePresetSelect,
     handleStart,
     handleAddPlayer,
     handleRemovePlayer,

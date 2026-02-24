@@ -22,7 +22,8 @@ export default function FinalResultView({ winner, allPlayers, onRestart }: Final
             <FinalPlayerTile
               name={winner.name}
               score={winner.finalScore}
-              appearance={winner.appearance}
+              avatarSource={winner.avatarSource}
+            cardCustomization={winner.cardCustomization}
               avatarSize={300}
               maxWidth={380}
             />
@@ -36,7 +37,8 @@ export default function FinalResultView({ winner, allPlayers, onRestart }: Final
               key={player.id}
               name={player.name}
               score={player.score}
-              appearance={player.appearance}
+              avatarSource={player.avatarSource}
+            cardCustomization={player.cardCustomization}
               avatarSize={100}
               maxWidth={280}
             />

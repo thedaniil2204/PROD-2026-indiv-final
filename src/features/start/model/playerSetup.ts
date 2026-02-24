@@ -1,4 +1,5 @@
-import type { CharacterAppearance } from "@/types/character";
+import type { AvatarSource, CardCustomization, CharacterAppearance } from "@/types/character";
+import { DEFAULT_CARD_CUSTOMIZATION } from "@/types/character";
 
 export type Screen = "start" | "character-editor";
 
@@ -7,11 +8,13 @@ export type StartPlayer = {
   key: string;
   characterIndex?: number;
   appearance?: CharacterAppearance;
+  avatarSource?: AvatarSource;
+  cardCustomization?: CardCustomization;
 };
 
 export const INITIAL_PLAYERS: StartPlayer[] = [
-  { name: "", key: "" },
-  { name: "", key: "" },
+  { name: "", key: "", avatarSource: { type: "preset", presetIndex: 0 }, cardCustomization: DEFAULT_CARD_CUSTOMIZATION },
+  { name: "", key: "", avatarSource: { type: "preset", presetIndex: 0 }, cardCustomization: DEFAULT_CARD_CUSTOMIZATION },
 ];
 
 export const MIN_PLAYERS = 2;
@@ -28,6 +31,8 @@ export function buildPreparedPlayers(players: StartPlayer[]) {
     key: player.key,
     characterIndex: player.characterIndex,
     appearance: player.appearance,
+    avatarSource: player.avatarSource,
+    cardCustomization: player.cardCustomization ?? DEFAULT_CARD_CUSTOMIZATION,
     score: 0,
   }));
 }

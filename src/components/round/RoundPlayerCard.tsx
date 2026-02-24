@@ -1,15 +1,16 @@
 "use client";
 
 import React from "react";
-import CharacterPreview from "@/components/start/CharacterPreview";
-import { DEFAULT_APPEARANCE, type CharacterAppearance } from "@/types/character";
+import PlayerAvatar from "@/components/start/PlayerAvatar";
+import { CARD_BACKGROUND_CLASSES, type AvatarSource, type CardCustomization } from "@/types/character";
 
 export type RoundPlayerCardProps = {
   name: string;
   score: string;
   keyLabel?: string;
   isChooser?: boolean;
-  appearance?: CharacterAppearance;
+  avatarSource?: AvatarSource | null;
+  cardCustomization?: CardCustomization | null;
 };
 
 function formatKeyLabel(value?: string): string {
@@ -23,15 +24,19 @@ export default function RoundPlayerCard({
   score,
   keyLabel,
   isChooser = false,
-  appearance,
+  avatarSource,
+  cardCustomization,
 }: RoundPlayerCardProps) {
+  const bgClass = cardCustomization ? CARD_BACKGROUND_CLASSES[cardCustomization.cardBackground] : "card-bg-dark";
+  const avatarFrame = cardCustomization?.avatarFrame ?? "default";
+
   return (
     <article
       className={[
         "flex flex-col items-center gap-2 rounded-xl",
         isChooser ? "border-2 border-(--color-accent)" : "border border-(--color-border)",
         "transition-colors",
-        "bg-(--color-background-light)",
+        bgClass,
       ].join(" ")}
       style={{
         width: "100%",
@@ -40,18 +45,11 @@ export default function RoundPlayerCard({
         padding: "var(--round-card-padding)",
       }}
     >
-      <div
-        className={[
-          "rounded-lg border-2 border-(--color-border)",
-          "flex items-center justify-center shrink-0 overflow-hidden",
-        ].join(" ")}
-        style={{
-          width: "var(--round-card-avatar-size)",
-          height: "var(--round-card-avatar-size)",
-        }}
-      >
-        <CharacterPreview appearance={appearance ?? DEFAULT_APPEARANCE} size={96} />
-      </div>
+      <PlayerAvatar
+        avatarSource={avatarSource}
+        size={100}
+        avatarFrame={avatarFrame}
+      />
       <div className="flex items-center justify-center gap-2 w-full min-w-0">
         <span
           className="truncate font-medium"

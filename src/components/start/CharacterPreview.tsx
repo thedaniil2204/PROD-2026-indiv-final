@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import type { CharacterAppearance } from "@/types/character";
 import renderAccessory from "@/components/start/preview/renderAccessory";
 import { SHADOW } from "@/components/start/preview/constants";
@@ -12,7 +12,11 @@ type CharacterPreviewProps = {
 
 const OUTLINE = "#151125";
 
+const DEFAULT_AVATAR_BG = "#1a1438";
+
 export default function CharacterPreview({ appearance, size = 120 }: CharacterPreviewProps) {
+  const gradientId = useId();
+  const bgColor = appearance.avatarBackgroundColor ?? DEFAULT_AVATAR_BG;
   return (
     <svg
       width={size}
@@ -22,12 +26,12 @@ export default function CharacterPreview({ appearance, size = 120 }: CharacterPr
       aria-label="Предпросмотр персонажа"
     >
       <defs>
-        <radialGradient id="bgGlow" cx="50%" cy="38%" r="70%">
-          <stop offset="0%" stopColor="#342964" />
-          <stop offset="100%" stopColor="#1a1438" />
+        <radialGradient id={gradientId} cx="50%" cy="38%" r="70%">
+          <stop offset="0%" stopColor={bgColor} />
+          <stop offset="100%" stopColor={bgColor} />
         </radialGradient>
       </defs>
-      <circle cx="64" cy="64" r="62" fill="url(#bgGlow)" />
+      <circle cx="64" cy="64" r="62" fill={`url(#${gradientId})`} />
       <circle cx="64" cy="64" r="60" fill="none" stroke="#2e2560" strokeWidth="2" />
       {renderOutfit(appearance.outfitStyle, appearance.outfitColor)}
       <rect x="56" y="84" width="16" height="10" rx="5" fill={appearance.skinTone} />

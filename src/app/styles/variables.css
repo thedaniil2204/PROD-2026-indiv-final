@@ -9,6 +9,13 @@
   --color-true: #00D950;
   --color-false: #D90000;
 
+  /* Фон карточки игрока: фиксированные цвета, не зависят от темы (выбор «Тёмный» всегда тёмный). */
+  --card-bg-light: #7166af;
+  --card-bg-dark: #150c41;
+  --card-bg-accent: #190a3b;
+  --card-bg-gradient-start: #4e3eaa;
+  --card-bg-gradient-end: #32205c;
+
   /* Light theme  */
 
   --color-light-background: #F3E5FF;
