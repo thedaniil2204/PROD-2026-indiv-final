@@ -4,6 +4,8 @@ type QuestionPlayer = { id: string; name: string; key: string | null };
 
 type RightActionPanelProps = {
   players: QuestionPlayer[];
+  /** Игрок, выбравший кота — исключается из списка «кому передать». */
+  chooserPlayerId: string | null;
   isCatTargetSelection: boolean;
   isCatStakeSelection: boolean;
   isAuctionBidding: boolean;
@@ -26,6 +28,7 @@ type RightActionPanelProps = {
 
 export default function RightActionPanel({
   players,
+  chooserPlayerId,
   isCatTargetSelection,
   isCatStakeSelection,
   isAuctionBidding,
@@ -59,7 +62,9 @@ export default function RightActionPanel({
         <div className="w-full flex flex-col gap-2">
           <p style={{ fontSize: "var(--font-size-h7)" }}>Кому передать Кота в мешке?</p>
           <div className="flex flex-wrap gap-2 justify-center">
-            {players.map((player) => (
+            {players
+              .filter((player) => player.id !== chooserPlayerId)
+              .map((player) => (
               <button
                 key={player.id}
                 type="button"

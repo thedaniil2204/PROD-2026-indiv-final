@@ -130,6 +130,7 @@ export default function RoundPageClient({ roundId }: RoundPageClientProps) {
             specialLabel={specialLabel}
             specialQuestion={specialQuestion}
             specialAnswer={specialAnswer}
+            chooserPlayerId={chooserPlayerId}
             catTargetPlayerId={catTargetPlayerId}
             catStake={catStake}
             catStakeOptions={catStakeOptions}

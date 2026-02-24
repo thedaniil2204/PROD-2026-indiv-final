@@ -18,6 +18,7 @@ export default function RoundQuestionView({
   specialLabel,
   specialQuestion,
   specialAnswer,
+  chooserPlayerId,
   catTargetPlayerId,
   catStake,
   catStakeOptions,
@@ -92,6 +93,7 @@ export default function RoundQuestionView({
 
             <RightActionPanel
               players={players}
+              chooserPlayerId={chooserPlayerId}
               isCatTargetSelection={viewModel.isCatTargetSelection}
               isCatStakeSelection={viewModel.isCatStakeSelection}
               isAuctionBidding={viewModel.isAuctionBidding}

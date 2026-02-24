@@ -13,17 +13,22 @@ test("обычный вопрос: штраф, очки и восстановл�
   await page.getByPlaceholder("Введите ответ").fill("неверный ответ");
   await page.getByRole("button", { name: "Проверить" }).click();
 
-  await expect(page.getByText("Для ответа нажмите свою клавишу")).toBeVisible();
+  await expect(page.getByText("Для ответа нажмите свою клавишу")).toBeVisible({ timeout: 5000 });
   await page.keyboard.press("l");
   await page.getByPlaceholder("Введите ответ").fill("Единорог");
   await page.getByRole("button", { name: "Проверить" }).click();
 
-  await page.waitForFunction(() => {
-    const raw = window.localStorage.getItem("tvgame:v1:players");
-    if (!raw) return false;
-    const players = JSON.parse(raw) as Array<{ id: string; score: number }>;
-    return players.find((p) => p.id === "p1")?.score === -100 && players.find((p) => p.id === "p2")?.score === 100;
-  });
+  await expect(page.getByRole("button", { name: "100" }).first()).toBeVisible({ timeout: 5000 });
+  await page.waitForFunction(
+    () => {
+      const raw = window.localStorage.getItem("tvgame:v1:players");
+      if (!raw) return false;
+      const players = JSON.parse(raw) as Array<{ id: string; score: number }>;
+      return players.find((p) => p.id === "p1")?.score === -100 && players.find((p) => p.id === "p2")?.score === 100;
+    },
+    undefined,
+    { timeout: 15000 }
+  );
 
   await page.reload();
   const players = await readStorageJson<Array<{ id: string; score: number }>>(page, PLAYERS_KEY);
